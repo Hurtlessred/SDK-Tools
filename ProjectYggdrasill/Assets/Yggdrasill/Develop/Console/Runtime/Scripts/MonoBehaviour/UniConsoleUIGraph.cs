@@ -41,7 +41,7 @@ namespace Yggdrasill.Develop
             return m_UIGraph.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustom.IUIGraph custom)
+        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IUIGraph custom)
         {
             var rect = transform as RectTransform;
             var header = m_Common.transform as RectTransform;

@@ -32,7 +32,7 @@ namespace Yggdrasill.Develop
 
         #endregion
 
-        private UniConsoleItmeStub m_UniDevelopItemStab = new UniConsoleItmeStub();
+        private UniConsoleItmeStub m_UniConsoleItemStab = new UniConsoleItmeStub();
 
         IObservable<TData> IUniConsole.GetObservable<TData>(string name)
         {
@@ -44,34 +44,34 @@ namespace Yggdrasill.Develop
             return SubjectHolder<TData>.Stream;
         }
 
-        ResultInput<TData> IUniConsole.Input<TData>(string name, TData value)
+        ResultInput<TData> IUniConsole.GetInput<TData>(string name, TData value)
         {
-            return new ResultInput<TData>(m_UniDevelopItemStab, SubjectHolder<TData>.Stream);
+            return new ResultInput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
         }
 
-        ResultInput<TData> IUniConsole.Input<TData>(string name, TData value, ICustom custom)
+        ResultInput<TData> IUniConsole.GetInput<TData>(string name, TData value, ICustom custom)
         {
-            return new ResultInput<TData>(m_UniDevelopItemStab, SubjectHolder<TData>.Stream);
+            return new ResultInput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
         }
 
-        ResultOutput<TData> IUniConsole.Output<TData>(string name, TData value)
+        ResultOutput<TData> IUniConsole.GetOutput<TData>(string name, TData value)
         {
-            return new ResultOutput<TData>(m_UniDevelopItemStab, SubjectHolder<TData>.Stream);
+            return new ResultOutput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
         }
 
-        ResultOutput<TData> IUniConsole.Output<TData>(string name, TData value, ICustom custom)
+        ResultOutput<TData> IUniConsole.GetOutput<TData>(string name, TData value, ICustom custom)
         {
-            return new ResultOutput<TData>(m_UniDevelopItemStab, SubjectHolder<TData>.Stream);
+            return new ResultOutput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
         }
 
-        ResultIO<TData> IUniConsole.IO<TData>(string name, TData value)
+        ResultIO<TData> IUniConsole.GetIO<TData>(string name, TData value)
         {
-            return new ResultIO<TData>(m_UniDevelopItemStab, SubjectHolder<TData>.Stream, SubjectHolder<TData>.Stream);
+            return new ResultIO<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream, SubjectHolder<TData>.Stream);
         }
 
-        ResultIO<TData> IUniConsole.IO<TData>(string name, TData value, ICustom custom)
+        ResultIO<TData> IUniConsole.GetIO<TData>(string name, TData value, ICustom custom)
         {
-            return new ResultIO<TData>(m_UniDevelopItemStab, SubjectHolder<TData>.Stream, SubjectHolder<TData>.Stream);
+            return new ResultIO<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream, SubjectHolder<TData>.Stream);
         }
 
         void IUniConsole.SendMessage<TData>(string name, TData value) { }
@@ -131,7 +131,7 @@ namespace Yggdrasill.Develop
             return SubjectHolder<TData>.Stream;
         }
 
-        public IObserver<TData> Initialize<TData>(string name, UniConsoleCustom.IUIGraph custom)
+        public IObserver<TData> Initialize<TData>(string name, UniConsoleCustoms.IUIGraph custom)
         {
             return SubjectHolder<TData>.Stream;
         }

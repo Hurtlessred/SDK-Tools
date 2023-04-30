@@ -11,7 +11,7 @@ using Yggdrasill.Extensions;
 
 namespace Yggdrasill.Sample
 {
-    public class UniDevelopSampleSlider : MonoBehaviour 
+    public class UniConsoleSampleSlider : MonoBehaviour 
     {
         private enum EDirectionType
         {
@@ -44,7 +44,7 @@ namespace Yggdrasill.Sample
 
         #region Inspector
 
-        [Header(nameof(UniDevelopSampleSlider))]
+        [Header(nameof(UniConsoleSampleSlider))]
         [SerializeField]
         private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty("message");
 
@@ -130,7 +130,7 @@ namespace Yggdrasill.Sample
                     switch (m_ItemType)
                     {
                         case EItemType.Slider:
-                            custom = new UniConsoleCustom.Slider(m_Slider);
+                            custom = new UniConsoleCustoms.Slider(m_Slider);
                             break;
 
                         default:
@@ -144,15 +144,15 @@ namespace Yggdrasill.Sample
                     switch (m_ItemType)
                     {
                         case EItemType.Text:
-                            custom = UniConsoleCustom.Text.Default;
+                            custom = UniConsoleCustoms.Text.Default;
                             break;
 
                         case EItemType.UIGraph:
-                            custom = UniConsoleCustom.UIGraph.Default;
+                            custom = UniConsoleCustoms.UIGraph.Default;
                             break;
 
                         case EItemType.Slider:
-                            custom = new UniConsoleCustom.Slider(m_Slider);
+                            custom = new UniConsoleCustoms.Slider(m_Slider);
                             break;
 
                         default:
@@ -166,7 +166,7 @@ namespace Yggdrasill.Sample
                     switch (m_ItemType)
                     {
                         case EItemType.Slider:
-                            custom = new UniConsoleCustom.Slider(m_Slider);
+                            custom = new UniConsoleCustoms.Slider(m_Slider);
                             break;
 
                         default:
@@ -180,11 +180,11 @@ namespace Yggdrasill.Sample
 
         private async UniTask RegisterInputAsync<TData>(ICustom custom, TData value, Action<TData> input)
         {
-            var develop = await UniDevelop.OnInitialized.WithCancelOnDestroy(this);
+            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
 
-            if (!develop.IsValid) { return; }
+            if (!console.IsValid) { return; }
 
-            var result = develop.Value.Input(m_MessageNameProperty.Value, value, custom);
+            var result = console.Value.GetInput(m_MessageNameProperty.Value, value, custom);
 
             result.Item.Color = m_ItemColor;
 
@@ -194,11 +194,11 @@ namespace Yggdrasill.Sample
 
         private async UniTask RegisterOutputAsync<TData>(ICustom custom, TData value, Func<TData> output)
         {
-            var develop = await UniDevelop.OnInitialized.WithCancelOnDestroy(this);
+            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
 
-            if (!develop.IsValid) { return; }
+            if (!console.IsValid) { return; }
 
-            var result = develop.Value.Output(m_MessageNameProperty.Value, value, custom);
+            var result = console.Value.GetOutput(m_MessageNameProperty.Value, value, custom);
 
             result.Item.Color = m_ItemColor;
 
@@ -211,11 +211,11 @@ namespace Yggdrasill.Sample
 
         private async UniTask RegisterIOAsync<TData>(ICustom custom, TData value, Action<TData> input, Func<TData> output)
         {
-            var develop = await UniDevelop.OnInitialized.WithCancelOnDestroy(this);
+            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
 
-            if (!develop.IsValid) { return; }
+            if (!console.IsValid) { return; }
 
-            var result = develop.Value.IO(m_MessageNameProperty.Value, value, custom);
+            var result = console.Value.GetIO(m_MessageNameProperty.Value, value, custom);
 
             result.Item.Color = m_ItemColor;
 

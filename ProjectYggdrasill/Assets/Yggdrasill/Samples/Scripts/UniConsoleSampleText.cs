@@ -8,7 +8,7 @@ using Yggdrasill.Extensions;
 
 namespace Yggdrasill.Sample
 {
-    public class UniDevelopSampleText : MonoBehaviour
+    public class UniConsoleSampleText : MonoBehaviour
     {
         private enum EValueType
         {
@@ -39,7 +39,7 @@ namespace Yggdrasill.Sample
 
         #region Inspector
 
-        [Header(nameof(UniDevelopSampleText))]
+        [Header(nameof(UniConsoleSampleText))]
         [SerializeField]
         private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty("message");
 
@@ -68,28 +68,28 @@ namespace Yggdrasill.Sample
 
         private async UniTask RegisterAsync()
         {
-            var develop = await UniDevelop.OnInitialized.WithCancelOnDestroy(this);
+            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
 
-            if (!develop.IsValid) { return; }
+            if (!console.IsValid) { return; }
 
             ICustom custom;
 
             switch (m_InputType)
             {
                 case EItemType.InputField:
-                    custom = UniConsoleCustom.InputField.Default;
+                    custom = UniConsoleCustoms.InputField.Default;
                     break;
 
                 case EItemType.Button:
-                    custom = UniConsoleCustom.Button.Default;
+                    custom = UniConsoleCustoms.Button.Default;
                     break;
 
                 case EItemType.Slider:
-                    custom = UniConsoleCustom.Slider.Default;
+                    custom = UniConsoleCustoms.Slider.Default;
                     break;
 
                 case EItemType.ColorSlider:
-                    custom = UniConsoleCustom.ColorSlider.Default;
+                    custom = UniConsoleCustoms.ColorSlider.Default;
                     break;
 
                 default:
@@ -101,7 +101,7 @@ namespace Yggdrasill.Sample
             {
                 case EValueType.String:
                     {
-                        var result = develop.Value.Input(m_MessageNameProperty.Value, string.Empty, custom);
+                        var result = console.Value.GetInput(m_MessageNameProperty.Value, string.Empty, custom);
 
                         result.Item.Color = m_ItemColor;
                         result.SubscribeToText(m_Text)
@@ -111,7 +111,7 @@ namespace Yggdrasill.Sample
 
                 case EValueType.Float:
                     {
-                        var result = develop.Value.Input(m_MessageNameProperty.Value, 0f, custom);
+                        var result = console.Value.GetInput(m_MessageNameProperty.Value, 0f, custom);
 
                         result.Item.Color = m_ItemColor;
                         result.SubscribeToText(m_Text)
@@ -121,7 +121,7 @@ namespace Yggdrasill.Sample
 
                 case EValueType.Int:
                     {
-                        var result = develop.Value.Input(m_MessageNameProperty.Value, 0, custom);
+                        var result = console.Value.GetInput(m_MessageNameProperty.Value, 0, custom);
 
                         result.Item.Color = m_ItemColor;
                         result.SubscribeToText(m_Text)
@@ -131,7 +131,7 @@ namespace Yggdrasill.Sample
 
                 case EValueType.Color:
                     {
-                        var result = develop.Value.Input(m_MessageNameProperty.Value, Color.red, custom);
+                        var result = console.Value.GetInput(m_MessageNameProperty.Value, Color.red, custom);
 
                         result.Item.Color = m_ItemColor;
                         result.SubscribeToText(m_Text)
@@ -141,7 +141,7 @@ namespace Yggdrasill.Sample
 
                 case EValueType.Unit:
                     {
-                        var result = develop.Value.Input(m_MessageNameProperty.Value, Unit.Default, custom);
+                        var result = console.Value.GetInput(m_MessageNameProperty.Value, Unit.Default, custom);
 
                         result.Item.Color = m_ItemColor;
                         result.Select(_ => $"Count : {++m_Count}")

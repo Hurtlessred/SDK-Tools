@@ -27,7 +27,7 @@ namespace Yggdrasill.Develop
             return m_UIColorSlider.RegisterAsSender(name, value);
         }
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustom.IColorSlider custom)
+        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IColorSlider custom)
         {
             return InitializeAsInput(name, value);
         }

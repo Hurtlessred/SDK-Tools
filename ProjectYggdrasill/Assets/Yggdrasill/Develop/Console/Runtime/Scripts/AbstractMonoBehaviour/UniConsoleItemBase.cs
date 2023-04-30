@@ -28,7 +28,7 @@ namespace Yggdrasill.Develop
             Dispose();
         }
 
-        #region IUniDevelopItem
+        #region IUniConsoleItem
 
         UniTask IUniConsoleItem.OnDisposing => this.OnDestroyAsObservable().ToUniTask();
         public bool Disposed => disposedValue;
@@ -73,6 +73,6 @@ namespace Yggdrasill.Develop
 
         #endregion IDisposable Support
 
-        #endregion IUniDevelopItem
+        #endregion IUniConsoleItem
     }
 }

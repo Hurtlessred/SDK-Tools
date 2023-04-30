@@ -46,7 +46,7 @@ namespace Yggdrasill.Window
         private float m_MinimumWidth = 100f;
 
         [SerializeField]
-        private GameObject m_ScrollList = default;
+        private GameObject m_Contents = default;
 
         [SerializeField]
         private Button m_ButtonSizeChange = default;
@@ -148,12 +148,12 @@ namespace Yggdrasill.Window
             {
                 case EModeSize.Normal:
                     m_Panel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, m_HeightBuffer);
-                    m_ScrollList.SetActive(true);
+                    m_Contents.SetActive(true);
                     m_ImageSizeChange.sprite = icons.Reduction;
                     break;
 
                 case EModeSize.Mini:
-                    m_ScrollList.SetActive(false);
+                    m_Contents.SetActive(false);
                     m_HeightBuffer = m_Panel.rectTransform.rect.height;
                     m_Panel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, m_HeightAtMini);
                     m_ImageSizeChange.sprite = icons.Expand;

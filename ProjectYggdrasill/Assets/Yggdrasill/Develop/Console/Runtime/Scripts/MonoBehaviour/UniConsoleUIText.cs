@@ -41,7 +41,7 @@ namespace Yggdrasill.Develop
             return m_UIText.RegisterAsReceiver(name, data);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData data, UniConsoleCustom.IText custom)
+        public IObserver<TData> InitializeAsOutput<TData>(string name, TData data, UniConsoleCustoms.IText custom)
         {
             return InitializeAsOutput(name, data);
         }

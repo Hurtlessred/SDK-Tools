@@ -69,28 +69,28 @@ namespace Yggdrasill.Develop
 
         private void RemoveDefaultItem(string name)
         {
-            //UnityEngine.Debug.LogWarning("UniDevelopScrollList.RemoveDefaultItem", this);
+            // UnityEngine.Debug.LogWarning("UniConsoleScrollList.RemoveDefaultItem", this);
 
             m_DefaultItems.TryRemove(name, out var removed);
         }
 
         // Output
-        public ResultOutput<TData> Output<TData>(string name, TData value)
+        public ResultOutput<TData> GetOutput<TData>(string name, TData value)
         {
             return RegisterOutputDefault(name, value);
         }
 
-        public ResultOutput<TData> Output<TData>(string name, TData value, ICustom custom)
+        public ResultOutput<TData> GetOutput<TData>(string name, TData value, ICustom custom)
         {
             switch (custom)
             {
-                case UniConsoleCustom.IText text:
+                case UniConsoleCustoms.IText text:
                     return RegisterOutputText(name, value, text);
 
-                case UniConsoleCustom.ISlider slider:
+                case UniConsoleCustoms.ISlider slider:
                     return RegisterOutputSlider(name, value, slider);
 
-                case UniConsoleCustom.IUIGraph uiGraph:
+                case UniConsoleCustoms.IUIGraph uiGraph:
                     return RegisterOutputUIGraph(name, value, uiGraph);
 
                 default:
@@ -118,11 +118,11 @@ namespace Yggdrasill.Develop
             switch(value)
             {
                 case string x:
-                    result = RegisterOutputText(name, value, UniConsoleCustom.Text.Default);
+                    result = RegisterOutputText(name, value, UniConsoleCustoms.Text.Default);
                     break;
 
                 default:
-                    result = RegisterOutputText(name, value, UniConsoleCustom.Text.Default);
+                    result = RegisterOutputText(name, value, UniConsoleCustoms.Text.Default);
                     break;
             }
 
@@ -131,7 +131,7 @@ namespace Yggdrasill.Develop
             return result;
         }
 
-        private ResultOutput<TData> RegisterOutputText<TData>(string name, TData value, UniConsoleCustom.IText custom)
+        private ResultOutput<TData> RegisterOutputText<TData>(string name, TData value, UniConsoleCustoms.IText custom)
         {
             var item = Instantiate(m_Text, m_ContentTarget);
 
@@ -140,7 +140,7 @@ namespace Yggdrasill.Develop
             return new ResultOutput<TData>(item, observer);
         }
 
-        private ResultOutput<TData> RegisterOutputSlider<TData>(string name, TData value, UniConsoleCustom.ISlider custom)
+        private ResultOutput<TData> RegisterOutputSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             var item = Instantiate(m_Slider, m_ContentTarget);
 
@@ -149,7 +149,7 @@ namespace Yggdrasill.Develop
             return new ResultOutput<TData>(item, observer);
         }
 
-        private ResultOutput<TData> RegisterOutputUIGraph<TData>(string name, TData value, UniConsoleCustom.IUIGraph custom)
+        private ResultOutput<TData> RegisterOutputUIGraph<TData>(string name, TData value, UniConsoleCustoms.IUIGraph custom)
         {
             var item = Instantiate(m_UIGraph, m_ContentTarget);
 
@@ -159,25 +159,25 @@ namespace Yggdrasill.Develop
         }
 
         // Input
-        public ResultInput<TData> Input<TData>(string name, TData value)
+        public ResultInput<TData> GetInput<TData>(string name, TData value)
         {
             return RegisterInputDefault(name, value);
         }
 
-        public ResultInput<TData> Input<TData>(string name, TData value, ICustom custom)
+        public ResultInput<TData> GetInput<TData>(string name, TData value, ICustom custom)
         {
             switch (custom)
             {
-                case UniConsoleCustom.IInputField field:
+                case UniConsoleCustoms.IInputField field:
                     return RegisterInputInputField(name, value, field);
 
-                case UniConsoleCustom.IButton button:
+                case UniConsoleCustoms.IButton button:
                     return RegisterInputButton(name, value, button);
 
-                case UniConsoleCustom.ISlider slider:
+                case UniConsoleCustoms.ISlider slider:
                     return RegisterInputSlider(name, value, slider);
 
-                case UniConsoleCustom.IColorSlider slider:
+                case UniConsoleCustoms.IColorSlider slider:
                     return RegisterInputColorSlider(name, value, slider);
 
                 default:
@@ -206,15 +206,15 @@ namespace Yggdrasill.Develop
             switch(value)
             {
                 case string x:
-                    result = RegisterInputInputField(name, value, new UniConsoleCustom.InputField());
+                    result = RegisterInputInputField(name, value, new UniConsoleCustoms.InputField());
                     break;
 
                 case Unit x:
-                    result = RegisterInputButton(name, value, new UniConsoleCustom.Button());
+                    result = RegisterInputButton(name, value, new UniConsoleCustoms.Button());
                     break;
 
                 default:
-                    result = RegisterInputInputField(name, value, new UniConsoleCustom.InputField());
+                    result = RegisterInputInputField(name, value, new UniConsoleCustoms.InputField());
                     break;
             }
 
@@ -223,7 +223,7 @@ namespace Yggdrasill.Develop
             return result;
         }
 
-        private ResultInput<TData> RegisterInputInputField<TData>(string name, TData value, UniConsoleCustom.IInputField custom)
+        private ResultInput<TData> RegisterInputInputField<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             var item = Instantiate(m_InputField, m_ContentTarget);
 
@@ -232,7 +232,7 @@ namespace Yggdrasill.Develop
             return new ResultInput<TData>(item, observable);
         }
 
-        private ResultInput<TData> RegisterInputButton<TData>(string name, TData value, UniConsoleCustom.IButton custom)
+        private ResultInput<TData> RegisterInputButton<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             var item = Instantiate(m_Button, m_ContentTarget);
 
@@ -241,7 +241,7 @@ namespace Yggdrasill.Develop
             return new ResultInput<TData>(item, observable);
         }
 
-        private ResultInput<TData> RegisterInputSlider<TData>(string name, TData value, UniConsoleCustom.ISlider custom)
+        private ResultInput<TData> RegisterInputSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             var item = Instantiate(m_Slider, m_ContentTarget);
 
@@ -250,7 +250,7 @@ namespace Yggdrasill.Develop
             return new ResultInput<TData>(item, observable);
         }
 
-        private ResultInput<TData> RegisterInputColorSlider<TData>(string name, TData value, UniConsoleCustom.IColorSlider custom)
+        private ResultInput<TData> RegisterInputColorSlider<TData>(string name, TData value, UniConsoleCustoms.IColorSlider custom)
         {
             var item = Instantiate(m_ColorSlider, m_ContentTarget);
 
@@ -260,22 +260,22 @@ namespace Yggdrasill.Develop
         }
 
         // IO
-        public ResultIO<TData> IO<TData>(string name, TData value)
+        public ResultIO<TData> GetIO<TData>(string name, TData value)
         {
             return RegisterIODefault(name, value);
         }
 
-        public ResultIO<TData> IO<TData>(string name, TData value, ICustom custom)
+        public ResultIO<TData> GetIO<TData>(string name, TData value, ICustom custom)
         {
             switch (custom)
             {
-                case UniConsoleCustom.IInputField input:
+                case UniConsoleCustoms.IInputField input:
                     return RegisterIOInputField(name, value, input);
 
-                case UniConsoleCustom.IButton button:
+                case UniConsoleCustoms.IButton button:
                     return RegisterIOButton(name, value, button);
 
-                case UniConsoleCustom.ISlider slider:
+                case UniConsoleCustoms.ISlider slider:
                     return RegisterIOSlider(name, value, slider);
 
                 default:
@@ -304,15 +304,15 @@ namespace Yggdrasill.Develop
             switch (value)
             {
                 case string x:
-                    result = RegisterIOInputField(name, value, UniConsoleCustom.InputField.Default);
+                    result = RegisterIOInputField(name, value, UniConsoleCustoms.InputField.Default);
                     break;
 
                 case float x:
-                    result = RegisterIOSlider(name, value, UniConsoleCustom.Slider.Default);
+                    result = RegisterIOSlider(name, value, UniConsoleCustoms.Slider.Default);
                     break;
 
                 default:
-                    result = RegisterIOInputField(name, value, UniConsoleCustom.InputField.Default);
+                    result = RegisterIOInputField(name, value, UniConsoleCustoms.InputField.Default);
                     break;
             }
 
@@ -321,7 +321,7 @@ namespace Yggdrasill.Develop
             return result;
         }
 
-        private ResultIO<TData> RegisterIOInputField<TData>(string name, TData value, UniConsoleCustom.IInputField custom)
+        private ResultIO<TData> RegisterIOInputField<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             var item = Instantiate(m_InputField, m_ContentTarget);
 
@@ -330,7 +330,7 @@ namespace Yggdrasill.Develop
             return new ResultIO<TData>(item, observable, observer);
         }
 
-        private ResultIO<TData> RegisterIOSlider<TData>(string name, TData value, UniConsoleCustom.ISlider custom)
+        private ResultIO<TData> RegisterIOSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             var item = Instantiate(m_Slider, m_ContentTarget);
 
@@ -339,7 +339,7 @@ namespace Yggdrasill.Develop
             return new ResultIO<TData>(item, observable, observer);
         }
 
-        private ResultIO<TData> RegisterIOButton<TData>(string name, TData value, UniConsoleCustom.IButton custom)
+        private ResultIO<TData> RegisterIOButton<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             var item = Instantiate(m_Button, m_ContentTarget);
 

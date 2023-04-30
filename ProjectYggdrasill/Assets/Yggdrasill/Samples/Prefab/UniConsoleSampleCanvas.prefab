@@ -126,7 +126,7 @@ GameObject:
   - component: {fileID: 8850873071108623520}
   - component: {fileID: 8850873071108623521}
   m_Layer: 5
-  m_Name: DevelopInputSample slider
+  m_Name: ConsoleInputSample slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -449,7 +449,7 @@ GameObject:
   - component: {fileID: 8850873071357441813}
   - component: {fileID: 8850873071357441814}
   m_Layer: 5
-  m_Name: DevelopOutputSample text
+  m_Name: ConsoleOutputSample text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -790,7 +790,7 @@ GameObject:
   - component: {fileID: 8850873071813600415}
   - component: {fileID: 8850873071813600408}
   m_Layer: 5
-  m_Name: UniDevelopSampleCanvas
+  m_Name: UniConsoleSampleCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -899,7 +899,7 @@ GameObject:
   - component: {fileID: 8850873071848887953}
   - component: {fileID: 8850873071848887954}
   m_Layer: 5
-  m_Name: DevelopInputSample button
+  m_Name: ConsoleInputSample button
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -998,7 +998,7 @@ GameObject:
   - component: {fileID: 8850873071855135899}
   - component: {fileID: 8850873071855135892}
   m_Layer: 5
-  m_Name: DevelopIOSample slider
+  m_Name: ConsoleIOSample slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1147,7 +1147,7 @@ GameObject:
   - component: {fileID: 8850873071927926789}
   - component: {fileID: 8850873071927926790}
   m_Layer: 5
-  m_Name: DevelopOutputSample uiGraph
+  m_Name: ConsoleOutputSample uiGraph
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1260,7 +1260,7 @@ GameObject:
   - component: {fileID: 8850873071947361832}
   - component: {fileID: 8850873071947361833}
   m_Layer: 5
-  m_Name: DevelopInputSample input field
+  m_Name: ConsoleInputSample input field
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1548,7 +1548,7 @@ GameObject:
   - component: {fileID: 8850873072166999581}
   - component: {fileID: 8850873072166999582}
   m_Layer: 5
-  m_Name: DevelopInputSample slider
+  m_Name: ConsoleInputSample slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2002,7 +2002,7 @@ GameObject:
   - component: {fileID: 8850873072691054223}
   - component: {fileID: 8850873072691054216}
   m_Layer: 5
-  m_Name: DevelopInputSample color slider
+  m_Name: ConsoleInputSample color slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2290,7 +2290,7 @@ GameObject:
   - component: {fileID: 8850873072957769867}
   - component: {fileID: 8850873072957769860}
   m_Layer: 5
-  m_Name: DevelopOutputSample slider
+  m_Name: ConsoleOutputSample slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

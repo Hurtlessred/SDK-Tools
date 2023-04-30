@@ -5,11 +5,11 @@ namespace Yggdrasill.Develop
 {
     public interface ICustom { }
 
-    public static partial class UniConsoleCustom
+    public static partial class UniConsoleCustoms
     {
         public interface IText : ICustom { }
 
-        public class Text : IText
+        public struct Text : IText
         {
             public static IText Default { get; } = new Text();
         }
@@ -29,7 +29,7 @@ namespace Yggdrasill.Develop
             bool KeepPreValue { get; }
         }
 
-        public class UIGraph : IUIGraph
+        public struct UIGraph : IUIGraph
         {
             public static IUIGraph Default { get; } = new UIGraph(Color.green);
 
@@ -39,24 +39,40 @@ namespace Yggdrasill.Develop
 
             public float ItemHeight { get; set; }
 
-            public Color LineColor { get; set; } = Color.gray;
-            public Color BackColor { get; set; } = Color.black;
+            public Color LineColor { get; set; }
+            public Color BackColor { get; set; }
 
-            public float ValueRange { get; set; } = 1.0f;
+            public float ValueRange { get; set; }
 
-            public bool ValuePerFrame { get; set; } = true;
-            public bool KeepPreValue { get; set; } = true;
+            public bool ValuePerFrame { get; set; }
+            public bool KeepPreValue { get; set; }
 
             public UIGraph(Color point)
             {
                 PointColor = point;
                 ItemHeight = MinItemHeight;
+
+                LineColor = Color.gray;
+                BackColor = Color.black;
+
+                ValueRange = 1.0f;
+
+                ValuePerFrame = true;
+                KeepPreValue = true;
             }
 
             public UIGraph(Color point, float height)
             {
                 PointColor = point;
                 ItemHeight = height;
+
+                LineColor = Color.gray;
+                BackColor = Color.black;
+
+                ValueRange = 1.0f;
+
+                ValuePerFrame = true;
+                KeepPreValue = true;
             }
         }
 
@@ -66,7 +82,7 @@ namespace Yggdrasill.Develop
             float MaxValue { get; }
         }
 
-        public class Slider : ISlider
+        public struct Slider : ISlider
         {
             public static ISlider Default { get; } = new Slider(0f, 1f);
 
@@ -88,21 +104,21 @@ namespace Yggdrasill.Develop
 
         public interface IInputField : ICustom { }
 
-        public class InputField : IInputField
+        public struct InputField : IInputField
         {
             public static IInputField Default { get; } = new InputField();
         }
 
         public interface IButton : ICustom { }
 
-        public class Button : IButton
+        public struct Button : IButton
         {
             public static IButton Default { get; } = new Button();
         }
 
         public interface IColorSlider : ICustom { }
 
-        public class ColorSlider : IColorSlider
+        public struct ColorSlider : IColorSlider
         {
             public static IColorSlider Default { get; } = new ColorSlider();
         }

@@ -42,7 +42,7 @@ namespace Yggdrasill.Develop
             return m_UISlider.RegisterAsSender(name, value);
         }
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustom.ISlider custom)
+        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             m_UISlider.Slider.minValue = custom.MinValue;
             m_UISlider.Slider.maxValue = custom.MaxValue;
@@ -57,7 +57,7 @@ namespace Yggdrasill.Develop
             return m_UISlider.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustom.ISlider custom)
+        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             m_UISlider.Slider.minValue = custom.MinValue;
             m_UISlider.Slider.maxValue = custom.MaxValue;
@@ -72,7 +72,7 @@ namespace Yggdrasill.Develop
             return m_UISlider.RegisterAsIO(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustom.ISlider custom)
+        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             m_UISlider.Slider.minValue = custom.MinValue;
             m_UISlider.Slider.maxValue = custom.MaxValue;

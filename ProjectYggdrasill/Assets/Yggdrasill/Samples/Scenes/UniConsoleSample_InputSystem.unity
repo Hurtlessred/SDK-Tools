@@ -396,6 +396,7 @@ MonoBehaviour:
   m_SendPointerHoverToParent: 1
   m_MoveRepeatDelay: 0.5
   m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
   m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018,
     type: 3}
   m_PointAction: {fileID: 1054132383583890850, guid: ca9f5fa95ffab41fb9a615ab714db018,
@@ -420,6 +421,7 @@ MonoBehaviour:
     type: 3}
   m_DeselectOnBackgroundClick: 1
   m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
 --- !u!1001 &8850873072351614355
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -451,11 +453,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8850873071813600409, guid: a7499636693b8d04db3e712c9b656e11,
-        type: 3}
-      propertyPath: m_Name
-      value: UniDevelopSampleCanvas
       objectReference: {fileID: 0}
     - target: {fileID: 8850873071813600413, guid: a7499636693b8d04db3e712c9b656e11,
         type: 3}

@@ -8,7 +8,7 @@ using Yggdrasill.Develop;
 
 namespace Yggdrasill.Sample
 {
-	public class UniDevelopLogGraph : MonoBehaviour 
+	public class UniConsoleLogGraph : MonoBehaviour 
 	{
         private const string m_LogCallBack = "LogCallBack";
         private const string m_UnitInput = "UnitInput";
@@ -22,36 +22,36 @@ namespace Yggdrasill.Sample
 
         private void Start()
         {
-            UniDevelop.RegisterAction(OnUniDevelopEnabled, OnUniDevelopDisabled).AddTo(this);
+            UniConsole.RegisterAction(OnUniConsoleEnabled, OnUniConsoleDisabled).AddTo(this);
         }
 
-        private void OnUniDevelopEnabled(IUniConsole develop)
+        private void OnUniConsoleEnabled(IUniConsole console)
         {
             m_Handler.Reset();
 
-            develop
-                .Input(m_UnitInput, Unit.Default)
+            console
+                .GetInput(m_UnitInput, Unit.Default)
                 .Subscribe(_ => Debug.LogWarning("Interacted", this))
                 .AddTo(m_Handler.Disposer);
 
-            var graph = new UniConsoleCustom.UIGraph(Color.yellow);
+            var graph = new UniConsoleCustoms.UIGraph(Color.yellow);
             graph.KeepPreValue = false;
 
-            m_LogCallBackOutput = develop.Output(m_LogCallBack, false, graph);
+            m_LogCallBackOutput = console.GetOutput(m_LogCallBack, false, graph);
 
-            var disposer = develop.Input(m_DisposeTest, Unit.Default);
+            var disposer = console.GetInput(m_DisposeTest, Unit.Default);
 
             disposer
                 .Where(_ => m_LogCallBackOutput.Item != null && disposer.Item != null)
                 .Subscribe(_ => { m_LogCallBackOutput.Item.Dispose(); disposer.Item.Dispose(); })
                 .AddTo(m_Handler.Disposer);
 
-            m_LogOutput = develop.Output(m_LogHandled, m_LogHandled);
+            m_LogOutput = console.GetOutput(m_LogHandled, m_LogHandled);
 
             Application.logMessageReceived += HandleLog;
         }
 
-        private void OnUniDevelopDisabled(IUniConsole deveolp)
+        private void OnUniConsoleDisabled(IUniConsole deveolp)
         {
             m_Handler.DisposeAll();
 

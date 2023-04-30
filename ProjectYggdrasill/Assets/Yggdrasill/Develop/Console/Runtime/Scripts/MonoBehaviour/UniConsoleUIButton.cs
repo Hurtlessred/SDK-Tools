@@ -41,7 +41,7 @@ namespace Yggdrasill.Develop
             return m_UIButton.RegisterAsSender(name, value);
         }
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustom.IButton custom)
+        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             return InitializeAsInput(name, value);
         }
@@ -53,7 +53,7 @@ namespace Yggdrasill.Develop
             return m_UIButton.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustom.IButton custom)
+        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             return InitializeAsOutput(name, value);
         }
@@ -65,7 +65,7 @@ namespace Yggdrasill.Develop
             return m_UIButton.RegisterAsIO(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustom.IButton custom)
+        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             return InitializeAsIO(name, value);
         }

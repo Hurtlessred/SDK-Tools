@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Yggdrasill.Message
 {
-    public class UniMessageUIInputField : UIBehaviour, IUniMessageIO
+    public class UniMessageUIInputFieldUGUI : UniMessageUIInputFieldBase
     {
         #region Inspector
 
@@ -130,7 +130,7 @@ namespace Yggdrasill.Message
             return MessageCache.GetObserver<TData>(m_MessageName);
         }
 
-        public IObservable<TData> RegisterAsSender<TData>(string name, TData value)
+        public override IObservable<TData> RegisterAsSender<TData>(string name, TData value)
         {
             m_MessageName = name;
             m_InputField.interactable = true;
@@ -140,7 +140,7 @@ namespace Yggdrasill.Message
             return RegisterAsSender(value);
         }
 
-        public IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+        public override IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
         {
             m_MessageName = name;
             m_InputField.interactable = false;
@@ -150,7 +150,7 @@ namespace Yggdrasill.Message
             return RegisterAsReceiver(value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value)
+        public override (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value)
         {
             m_MessageName = name;
             m_InputField.interactable = true;

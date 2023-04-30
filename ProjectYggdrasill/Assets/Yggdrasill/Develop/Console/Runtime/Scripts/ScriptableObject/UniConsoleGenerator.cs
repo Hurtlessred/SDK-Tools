@@ -11,18 +11,21 @@ namespace Yggdrasill.Develop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeOnLoad()
         {
-            if (UniDevelop.Initialized) { return; }
+            if (UniConsole.Initialized) { return; }
 
             if (Debug.isDebugBuild || Instance.m_GenerateOnRelese)
             {
                 if (Instance.m_GenerateEnabled)
                 {
-                    var target = Instance.m_GenerateTarget.GetComponent<IUniConsole>();
+                    var target = Instance.m_Console.GetComponent<IUniConsole>();
 
                     if (target != null)
                     {
-                        var generated = Instantiate(Instance.m_GenerateTarget);
-                        generated.name = Instance.m_GenerateTarget.name;
+                        var canvas = Instantiate(Instance.m_Canvas);
+                        canvas.name = Instance.m_Canvas.name;
+
+                        var console = Instantiate(Instance.m_Console, canvas.transform);
+                        console.name = Instance.m_Console.name;
 
                         Debug.LogWarning($"UniConsoleGenerator generate IUniConsole object automaticaly. If you want change this behaiviour, please check UniConsoleGenerator instance. (Click this message to find the UniConsoleGenerator instance)", Instance);
                     }
@@ -46,6 +49,9 @@ namespace Yggdrasill.Develop
         private bool m_GenerateOnRelese = false;
 
         [SerializeField]
-        private GameObject m_GenerateTarget = default;
+        private GameObject m_Canvas = default;
+
+        [SerializeField]
+        private GameObject m_Console = default;
     }
 }

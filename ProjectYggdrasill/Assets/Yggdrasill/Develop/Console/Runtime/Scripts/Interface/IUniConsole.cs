@@ -4,22 +4,22 @@ namespace Yggdrasill.Develop
 {
     public interface IUniConsole
     {
-        ResultOutput<TData> Output<TData>(string name, TData value);
+        ResultOutput<TData> GetOutput<TData>(string name, TData initial);
 
-        ResultOutput<TData> Output<TData>(string name, TData value, ICustom custom);
+        ResultOutput<TData> GetOutput<TData>(string name, TData initial, ICustom custom);
 
-        ResultInput<TData> Input<TData>(string name, TData value);
+        ResultInput<TData> GetInput<TData>(string name, TData initial);
 
-        ResultInput<TData> Input<TData>(string name, TData value, ICustom custom);
+        ResultInput<TData> GetInput<TData>(string name, TData initial, ICustom custom);
 
-        ResultIO<TData> IO<TData>(string name, TData value);
+        ResultIO<TData> GetIO<TData>(string name, TData initial);
 
-        ResultIO<TData> IO<TData>(string name, TData value, ICustom custom);
+        ResultIO<TData> GetIO<TData>(string name, TData initial, ICustom custom);
 
         IObserver<TData> GetObserver<TData>(string name);
 
         IObservable<TData> GetObservable<TData>(string name);
 
-        void SendMessage<TData>(string name, TData value);
+        void SendMessage<TData>(string name, TData initial);
     }
 }

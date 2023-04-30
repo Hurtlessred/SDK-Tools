@@ -13,7 +13,7 @@ namespace Yggdrasill.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageUIInputField m_UIInputField = default;
+        private UniMessageUIInputFieldBase m_UIInputField = default;
 
         #endregion Inspector
 
@@ -28,7 +28,7 @@ namespace Yggdrasill.Develop
 
             if (m_UIInputField == null)
             {
-                m_UIInputField = GetComponentInChildren<UniMessageUIInputField>();
+                m_UIInputField = GetComponentInChildren<UniMessageUIInputFieldBase>();
             }
         }
 
@@ -41,7 +41,7 @@ namespace Yggdrasill.Develop
             return m_UIInputField.RegisterAsSender(name, value);
         }
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustom.IInputField custom)
+        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             return InitializeAsInput(name, value);
         }
@@ -53,7 +53,7 @@ namespace Yggdrasill.Develop
             return m_UIInputField.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustom.IInputField custom)
+        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             return InitializeAsOutput(name, value);
         }
@@ -65,7 +65,7 @@ namespace Yggdrasill.Develop
             return m_UIInputField.RegisterAsIO(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustom.IInputField custom)
+        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             return InitializeAsIO(name, value);
         }
