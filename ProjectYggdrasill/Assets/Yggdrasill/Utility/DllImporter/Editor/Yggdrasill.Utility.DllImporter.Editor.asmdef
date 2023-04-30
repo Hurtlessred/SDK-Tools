@@ -1,0 +1,19 @@
+{
+    "name": "Yggdrasill.Utility.DllImporter.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:5bdfa797da560594994d937db3c3fb2f",
+        "GUID:d59b18dd3219d674da6b0b233890e778"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

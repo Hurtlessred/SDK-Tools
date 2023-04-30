@@ -1,0 +1,18 @@
+{
+    "name": "Yggdrasill.Utility.ModuleFolderManager.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:d59b18dd3219d674da6b0b233890e778"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

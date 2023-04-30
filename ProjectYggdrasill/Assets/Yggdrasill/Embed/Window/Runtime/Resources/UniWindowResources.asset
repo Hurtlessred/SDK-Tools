@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b582e8918020741bf4fad788bd74ec, type: 3}
+  m_Name: UniWindowResources
+  m_EditorClassIdentifier: 
+  m_Order: 10
+  m_IconSet: {fileID: 11400000, guid: 7fca5d72ae1e7a24bbfd61fc29e5b82e, type: 2}
+  m_CursorSet: {fileID: 11400000, guid: 58eb5b5a2f093ef49a741328692fafc4, type: 2}
