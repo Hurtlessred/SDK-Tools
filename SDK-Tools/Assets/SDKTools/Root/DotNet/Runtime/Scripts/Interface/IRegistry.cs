@@ -1,0 +1,51 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SDKTools
+{
+	// SimpleRegistry
+	public interface ISimpleRegistry<TRegisterable> : IStatus
+	{
+		public bool RequestRegister(TRegisterable registerable);
+		public bool RequestUnregister(TRegisterable registerable);
+	}
+
+	public interface ISimpleRegisterable<TRegistry>
+	{
+		public void OnRegistered(TRegistry registry);
+		public void OnUnregistered(TRegistry registry);
+	}
+
+	// ManageableRegistry
+	public interface IManageableRegistry
+	{
+		public void ApproveAllRegistrationRequests();
+		public void RejectAllRegistrationRequests();
+
+		public void ApproveAllUnregistrationRequests();
+		public void RejectAllUnregistrationRequests();
+	}
+
+	// ManagedRegistry
+	public interface IRegisterer
+	{
+		public Type RegistererType { get; }
+	}
+
+	public interface IManagedRegistry<TRegisterable>
+	{
+		public bool RequestRegister(IRegisterer registerer, TRegisterable registerable);
+		public bool RequestUnregister(IRegisterer registerer, TRegisterable registrable);
+	}
+
+	public interface IManagedRegisterable<TRegistry>
+	{
+		public bool OnRegistering(IRegisterer registerer, TRegistry registry);
+		public bool OnUnregistering(IRegisterer registerer, TRegistry registry);
+
+		public void OnRegistered(IRegisterer registerer, TRegistry registry);
+		public void OnUnregistered(IRegisterer registerer, TRegistry registry);
+	}
+}

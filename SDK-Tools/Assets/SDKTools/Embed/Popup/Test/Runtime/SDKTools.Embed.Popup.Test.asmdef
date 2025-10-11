@@ -1,0 +1,19 @@
+{
+    "name": "SDKTools.Embed.Popup.Test",
+    "rootNamespace": "",
+    "references": [
+        "GUID:5bdfa797da560594994d937db3c3fb2f",
+        "GUID:4523a87dd68700644b9732d7f5eb6e44",
+        "GUID:c677da8785378ef4a8b7759c575537d9",
+        "GUID:560b04d1a97f54a4e82edc0cbbb69285"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,20 @@
+{
+  "name": "com.yggdrasill.all",
+  "version": "0.1.0",
+  "displayName": "Yggdrasill",
+  "description": "This is an example package",
+  "unity": "2021.3",
+  "unityRelease": "22f1",
+  "documentationUrl": "https://example.com/",
+  "changelogUrl": "https://example.com/changelog.html",
+  "licensesUrl": "https://example.com/licensing.html",
+  "dependencies": {
+    "com.cysharp.unitask": "2.3.3"
+  },
+  "keywords": [
+  ],
+  "author": {
+    "name": "Hurtlessred",
+    "email": "on.a.snowy.night@gmail.com"
+  }
+}
