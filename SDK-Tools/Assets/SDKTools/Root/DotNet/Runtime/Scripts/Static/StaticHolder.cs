@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SDKTools
 {
-	public static class StaticHolder<TInstance> where TInstance : class, IStatus
+	public static class StaticHolder<TInstance> where TInstance : class
 	{
 		public interface IObserver
 		{
@@ -14,6 +14,7 @@ namespace SDKTools
 		}
 
 		private static TInstance m_Instance;
+		public static bool HasInstance => m_Instance != null;
 
 		private static event Action<TInstance> m_InstanceRegistered;
 		public static Action<TInstance> InstanceRegistered => m_InstanceRegistered;
@@ -26,7 +27,7 @@ namespace SDKTools
 			if (m_Instance == null)
 			{
 				m_Instance = instance;
-				m_InstanceRegistered?.Invoke( instance);
+				m_InstanceRegistered?.Invoke(instance);
 				return true;
 			}
 			else

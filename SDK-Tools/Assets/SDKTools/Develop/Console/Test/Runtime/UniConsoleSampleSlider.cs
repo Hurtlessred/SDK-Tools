@@ -1,18 +1,16 @@
-using Cysharp.Threading.Tasks;
+using SDKTools.Develop;
+using SDKTools.Extensions;
 using System;
 using System.Collections.Generic;
 using UniRx;
 using UniRx.Triggers;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
-using SDKTools.Develop;
-using SDKTools.Extensions;
 
 namespace SDKTools.Sample
 {
-    public class UniConsoleSampleSlider : MonoBehaviour 
-    {
+    public class UniConsoleSampleSlider : MonoBehaviour, UniConsole.IObserver
+	{
         private enum EDirectionType
         {
             Input,
@@ -42,9 +40,23 @@ namespace SDKTools.Sample
             UIGraph,
         }
 
-        #region Inspector
+		#region UniConsole.IObserver
 
-        [Header(nameof(UniConsoleSampleSlider))]
+		void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
+		{
+			RegisterItem(console);
+		}
+
+		void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole instance)
+		{
+
+		}
+
+		#endregion
+
+		#region Inspector
+
+		[Header(nameof(UniConsoleSampleSlider))]
         [SerializeField]
         private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty("message");
 
@@ -63,64 +75,72 @@ namespace SDKTools.Sample
         [SerializeField]
         private Color m_ItemColor = Color.gray;
 
-        #endregion Inspector
+		#endregion Inspector
 
-        private void Start()
+		private void Awake()
         {
             var colors = m_Slider.colors;
             colors.normalColor = m_ItemColor;
             colors.disabledColor = m_ItemColor;
             m_Slider.colors = colors;
-
-            RegisterItem();
         }
 
-        private void RegisterItem()
+		private void OnEnable()
+		{
+			UniConsole.Observe(this);
+		}
+
+		private void OnDisable()
+		{
+			UniConsole.Unobserve(this);
+		}
+
+        private void RegisterItem(IUniConsole console)
         {
             switch (m_ValueType.Value)
             {
                 case EValueType.String:
-                    RegisterString();
+                    RegisterString(console);
                     break;
 
                 case EValueType.Float:
-                    RegisterFloat();
+                    RegisterFloat(console);
                     break;
 
                 case EValueType.Int:
-                    RegisterInt();
+                    RegisterInt(console);
                     break;
             }
         }
 
-        private void RegisterString()
+        private void RegisterString(IUniConsole console)
         {
             string value = string.Empty;
             Action<string> input = x => m_Slider.value = float.Parse(x);
             Func<string> output = () => m_Slider.value.ToString();
 
-            Register(value, input, output);
+            Register(console, value, input, output);
         }
 
-        private void RegisterFloat()
+        private void RegisterFloat(IUniConsole console)
         {
             float value = 0;
             Action<float> input = x => m_Slider.value = x;
             Func<float> output = () => m_Slider.value;
 
-            Register(value, input, output);
+            Register(console, value, input, output);
         }
 
-        private void RegisterInt()
+        private void RegisterInt(IUniConsole console)
         {
             int value = 0;
             Action<int> input = x => m_Slider.value = x;
             Func<int> output = () => (int)m_Slider.value;
 
-            Register(value, input, output);
+            Register(console, value, input, output);
         }
 
-        private void Register<TData>(TData value, Action<TData> input, Func<TData> output)
+        private void Register<TData>(IUniConsole console, TData value, Action<TData> input, Func<TData> output)
         {
             ICustom custom;
 
@@ -137,7 +157,7 @@ namespace SDKTools.Sample
                             Debug.LogWarning($"Input type not supported : {m_ItemType}", this);
                             return;
                     }
-                    RegisterInputAsync(custom, value, input).Forget();
+                    RegisterInputAsync(console, custom, value, input);
                     break;
 
                 case EDirectionType.Output:
@@ -159,7 +179,7 @@ namespace SDKTools.Sample
                             Debug.LogWarning($"Output type not supported : {m_ItemType}", this);
                             return;
                     }
-                    RegisterOutputAsync(custom, value, output).Forget();
+                    RegisterOutputAsync(console, custom, value, output);
                     break;
 
                 case EDirectionType.IO:
@@ -173,18 +193,14 @@ namespace SDKTools.Sample
                             Debug.LogWarning($"IO type not supported : {m_ItemType}", this);
                             return;
                     }
-                    RegisterIOAsync(custom, value, input, output).Forget();
+                    RegisterIOAsync(console, custom, value, input, output);
                     break;
             }
         }
 
-        private async UniTask RegisterInputAsync<TData>(ICustom custom, TData value, Action<TData> input)
+        private void RegisterInputAsync<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input)
         {
-            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
-
-            if (!console.IsValid) { return; }
-
-            var result = console.Value.GetInput(m_MessageNameProperty.Value, value, custom);
+            var result = console.GetInput(m_MessageNameProperty.Value, value, custom);
 
             result.Item.Color = m_ItemColor;
 
@@ -192,13 +208,9 @@ namespace SDKTools.Sample
             result.Subscribe(x => input(x)).AddTo(this);
         }
 
-        private async UniTask RegisterOutputAsync<TData>(ICustom custom, TData value, Func<TData> output)
+        private void RegisterOutputAsync<TData>(IUniConsole console, ICustom custom, TData value, Func<TData> output)
         {
-            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
-
-            if (!console.IsValid) { return; }
-
-            var result = console.Value.GetOutput(m_MessageNameProperty.Value, value, custom);
+            var result = console.GetOutput(m_MessageNameProperty.Value, value, custom);
 
             result.Item.Color = m_ItemColor;
 
@@ -209,13 +221,9 @@ namespace SDKTools.Sample
                 .AddTo(this);
         }
 
-        private async UniTask RegisterIOAsync<TData>(ICustom custom, TData value, Action<TData> input, Func<TData> output)
+        private void RegisterIOAsync<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input, Func<TData> output)
         {
-            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
-
-            if (!console.IsValid) { return; }
-
-            var result = console.Value.GetIO(m_MessageNameProperty.Value, value, custom);
+            var result = console.GetIO(m_MessageNameProperty.Value, value, custom);
 
             result.Item.Color = m_ItemColor;
 

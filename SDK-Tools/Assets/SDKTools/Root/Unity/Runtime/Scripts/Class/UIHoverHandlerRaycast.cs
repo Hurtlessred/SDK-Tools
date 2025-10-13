@@ -91,14 +91,19 @@ namespace SDKTools
 
         private void Raycast()
         {
-            if (!UniEventSystem.CheckCursolPositionIsInside())
+			if (!UniEventSystem.TryGetInstance(out var system))
+			{
+				return;
+			}
+
+			if (!system.CheckCursolPositionIsInside())
             {
                 m_Hovered.Value = false;
                 m_HoverInRect.Value = false;
                 return;
             }
 
-            var results = UniEventSystem.UpdateRaycastData();
+            var results = system.UpdateRaycastData();
 
             m_ResultBuffer.Clear();
 

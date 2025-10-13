@@ -59,7 +59,12 @@ namespace SDKTools
 
         private void Observe()
         {
-            var results = UniEventSystem.UpdateRaycastData();
+			if (!UniEventSystem.TryGetInstance(out var system))
+			{
+				return;
+			}
+
+            var results = system.UpdateRaycastData();
 
             if (results.Count == 0)
             {

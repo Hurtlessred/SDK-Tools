@@ -11,9 +11,9 @@ namespace SDKTools.Develop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeOnLoad()
         {
-            if (UniConsole.Initialized) { return; }
+			if (UniConsole.HasInstance) { return; }
 
-            if (Debug.isDebugBuild || Instance.m_GenerateOnRelese)
+			if (Debug.isDebugBuild || Instance.m_GenerateOnRelese)
             {
                 if (Instance.m_GenerateEnabled)
                 {
@@ -27,7 +27,7 @@ namespace SDKTools.Develop
                         var console = Instantiate(Instance.m_Console, canvas.transform);
                         console.name = Instance.m_Console.name;
 
-                        Debug.LogWarning($"UniConsoleGenerator generate IUniConsole object automaticaly. If you want change this behaiviour, please check UniConsoleGenerator instance. (Click this message to find the UniConsoleGenerator instance)", Instance);
+                        Debug.LogWarning($"{nameof(UniConsoleGenerator)} generate {nameof(IUniConsole)} object automaticaly. If you want change this behaiviour, please check {nameof(UniConsoleGenerator)} instance. (Click this message to find the {nameof(UniConsoleGenerator)} instance)", Instance);
                     }
                 }
                 else

@@ -76,7 +76,12 @@ namespace SDKTools.Popup
 
         private bool CheckClickOnOutside()
         {
-            var results = UniEventSystem.UpdateRaycastData();
+			if (!UniEventSystem.TryGetInstance(out var system))
+			{
+				return false;
+			}
+
+			var results = system.UpdateRaycastData();
 
             if (results.Count == 0) { return true; }
 

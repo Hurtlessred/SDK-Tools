@@ -1,20 +1,45 @@
-using Cysharp.Threading.Tasks;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 using SDKTools.Popup;
 
 namespace SDKTools.Tooltip
 {
-    public class UniTooltipHoverHandler : UniPopupHoverHandlerBase<IUniPopupTextItem>
+    public class UniTooltipHoverHandler : UniPopupHoverHandlerBase<IUniPopupTextItem>, UniTooltipItem.IObserver
     {
-        #region Inspector
+		#region
 
-        [Header(nameof(UniTooltipHoverHandler))]
+		void StaticHolder<IUniPopupTextItem>.IObserver.InstanceRegistered(IUniPopupTextItem tooltip)
+		{
+			var disposer = m_Handler.Reset(tooltip);
+
+			m_Tooltip = tooltip;
+
+			Initialize();
+
+			base.OnPopupOpening
+				.Where(_ => m_EnableTextUpdate)
+				.Subscribe(x => x.Text = m_Text)
+				.AddTo(disposer);
+		}
+
+		void StaticHolder<IUniPopupTextItem>.IObserver.InstanceUnregistered(IUniPopupTextItem tooltip)
+		{
+			m_Handler.Dispose(tooltip);
+
+			Terminate();
+
+			m_Tooltip = null;
+		}
+
+		#endregion
+
+		#region Inspector
+
+		[Header(nameof(UniTooltipHoverHandler))]
         [SerializeField]
         private Graphic m_PanelInput = default;
 
@@ -44,33 +69,15 @@ namespace SDKTools.Tooltip
 
         private CompositeDisposableHandler m_Handler = new CompositeDisposableHandler();
 
-        private void Start()
-        {
-            UniTooltipItem.RegisterAction(OnTooltipEnabled, OnTooltipDisabled).AddTo(this);
-        }
+		private void OnEnable()
+		{
+			UniTooltipItem.Observe(this);
+		}
 
-        private void OnTooltipEnabled(IUniPopupTextItem tooltip)
-        {
-            var disposer = m_Handler.Reset(tooltip);
-
-            m_Tooltip = tooltip;
-
-            Initialize();
-
-            base.OnPopupOpening
-                .Where(_ => m_EnableTextUpdate)
-                .Subscribe(x => x.Text = m_Text)
-                .AddTo(disposer);
-        }
-
-        private void OnTooltipDisabled(IUniPopupTextItem tooltip)
-        {
-            m_Handler.Dispose(tooltip);
-
-            Terminate();
-
-            m_Tooltip = null;
-        }
+		private void OnDisable()
+		{
+			UniTooltipItem.Unobserve(this);
+		}
 
         private void OnDestroy()
         {
@@ -81,5 +88,5 @@ namespace SDKTools.Tooltip
                 Terminate();
             }
         }
-    }
+	}
 }

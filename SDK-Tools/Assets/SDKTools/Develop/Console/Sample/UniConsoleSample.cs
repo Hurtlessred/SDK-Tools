@@ -1,46 +1,61 @@
+using SDKTools;
+using SDKTools.Develop;
 using System.Collections;
 using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
-using SDKTools.Develop;
 
-public class UniConsoleSample : MonoBehaviour
+
+public class UniConsoleSample : MonoBehaviour, UniConsole.IObserver
 {
-    private int m_ClickCount = 0;
+	#region UniConsole.IObserver
+
+	void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
+	{
+		// Default item of Unit type input is a Button.
+		m_Input = console.GetInput("Sample Input", Unit.Default);
+
+		// Default item of String type output is a Label.
+		m_Output = console.GetOutput("Sample Output", "Initial message");
+
+		m_Input.Subscribe(_ => m_Output.Send($"Count : {m_ClickCount++}"));
+	}
+
+	void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole console)
+	{
+
+	}
+
+	#endregion
+
+	private int m_ClickCount = 0;
     private int m_UpdateCount = 0;
 
     private ResultInput<Unit> m_Input;
     private ResultOutput<string> m_Output;
 
-    async void Start()
-    {
-        var result = await UniConsole.OnInitialized;
+	private void OnEnable()
+	{
+		UniConsole.Observe(this);
+	}
 
-        if (result.IsValid)
-        {
-            // Default item of Unit type input is a Button.
-            m_Input = UniConsole.Instance.GetInput("Sample Input", Unit.Default);
-
-            // Default item of String type output is a Label.
-            m_Output = UniConsole.Instance.GetOutput("Sample Output", "Initial message");
-
-            m_Input.Subscribe(_ => m_Output.Send($"Count : {m_ClickCount++}"));
-        }
-    }
+	private void OnDisable()
+	{
+		UniConsole.Unobserve(this);
+	}
 
 	// private UniConsoleCustoms.InputField custom;
 
 	private void Update()
     {
-        if (UniConsole.IsValid)
+        if (UniConsole.TryGetInstance(out IUniConsole console))
         {
 			// Default item is bufferd and reused.
-			UniConsole.Instance.GetOutput("Sample Update Output", "Initial message").Send($"Count : {m_UpdateCount++}");
+			console.GetOutput("Sample Update Output", "Initial message").Send($"Count : {m_UpdateCount++}");
 
 			// Custom item is generated each time when GetOutput method is called.
 			// Don't use in update like this.
-			// UniConsole.Instance.GetOutput("Sample Custom Output", "Initial message", custom);
-
+			// console.GetOutput("Sample Custom Output", "Initial message", custom);
 		}
-    }
+	}
 }

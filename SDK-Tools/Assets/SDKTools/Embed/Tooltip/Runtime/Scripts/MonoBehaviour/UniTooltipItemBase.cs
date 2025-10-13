@@ -11,14 +11,14 @@ namespace SDKTools.Tooltip
         {
             base.OnEnable();
 
-            AccessibleObjectHolder<IUniPopupTextItem>.SetInstance(this);
+			UniTooltipItem.TrySetInstance(this);
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
 
-            AccessibleObjectHolder<IUniPopupTextItem>.RemoveInstance(this);
+			UniTooltipItem.TryRemoveInstance(this);
         }
     }
 }

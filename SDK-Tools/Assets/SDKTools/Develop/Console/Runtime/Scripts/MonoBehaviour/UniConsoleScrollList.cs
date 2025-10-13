@@ -8,13 +8,11 @@ using SDKTools.Message;
 
 namespace SDKTools.Develop
 {
-    public sealed class UniConsoleScrollList : AccessibleMonoBehaviour<IUniConsole>, IUniConsole
+    public sealed class UniConsoleScrollList : MonoBehaviour, IUniConsole
     {
-        public override void OnBrake() { }
+		#region Inspector
 
-        #region Inspector
-
-        [Header(nameof(UniConsoleScrollList))]
+		[Header(nameof(UniConsoleScrollList))]
         [SerializeField]
         private RectTransform m_ContentTarget = default;
 
@@ -42,17 +40,17 @@ namespace SDKTools.Develop
 
         private ConcurrentDictionary<string, IUniConsoleItem> m_DefaultItems = new ConcurrentDictionary<string, IUniConsoleItem>();
 
-        private void Start()
+		private void OnEnable()
         {
-            SetInstance(this);
+			StaticHolder<IUniConsole>.TrySetInstance(this);
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
-            RemoveInstance(this);
-        }
+			StaticHolder<IUniConsole>.TryRemoveInstance(this);
+		}
 
-        private void AddDefaultItem(string name, IUniConsoleItem item)
+		private void AddDefaultItem(string name, IUniConsoleItem item)
         {
             if (!m_DefaultItems.ContainsKey(name))
             {

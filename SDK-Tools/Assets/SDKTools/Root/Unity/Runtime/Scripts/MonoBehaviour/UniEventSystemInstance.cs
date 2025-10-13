@@ -10,12 +10,8 @@ using UnityEngine.InputSystem;
 
 namespace SDKTools
 {
-    public class UniEventSystemInstance : AccessibleMonoBehaviour<IUniEventSystem>, IUniEventSystem
+    public class UniEventSystemInstance : MonoBehaviour, IUniEventSystem
     {
-        public override void OnBrake()
-        {
-        }
-
         #region Inspector
 
         [SerializeField]
@@ -52,27 +48,27 @@ namespace SDKTools
             m_Data = new PointerEventData(m_EventSystem);
         }
 
-        protected virtual void OnEnable()
+        private void OnEnable()
         {
-            SetInstance(this);
+			UniEventSystem.TrySetInstance(this);
         }
 
-        protected virtual void OnDisable()
+		private void OnDisable()
         {
-            RemoveInstance(this);
+			UniEventSystem.TryRemoveInstance(this);
         }
 
-        protected virtual void Update()
+		private void Update()
         {
             m_SelectedGameObject = m_EventSystem.currentSelectedGameObject;
         }
 
-        protected virtual void LateUpdate()
+		private void LateUpdate()
         {
             m_Done = false;
         }
 
-        protected virtual void Raycast()
+		private void Raycast()
         {
             Vector2 position;
 

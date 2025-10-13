@@ -1,15 +1,16 @@
 using Cysharp.Threading.Tasks;
+using SDKTools.Develop;
+using SDKTools.Extensions;
 using System;
 using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
-using SDKTools.Develop;
-using SDKTools.Extensions;
+
 
 namespace SDKTools.Sample
 {
-    public class UniConsoleSampleText : MonoBehaviour
-    {
+    public class UniConsoleSampleText : MonoBehaviour, UniConsole.IObserver
+	{
         private enum EValueType
         {
             String,
@@ -37,9 +38,100 @@ namespace SDKTools.Sample
             ColorSlider,
         }
 
-        #region Inspector
+		#region UniConsole.IObserver
 
-        [Header(nameof(UniConsoleSampleText))]
+		void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
+		{
+			ICustom custom;
+
+			switch (m_InputType)
+			{
+				case EItemType.InputField:
+					custom = UniConsoleCustoms.InputField.Default;
+					break;
+
+				case EItemType.Button:
+					custom = UniConsoleCustoms.Button.Default;
+					break;
+
+				case EItemType.Slider:
+					custom = UniConsoleCustoms.Slider.Default;
+					break;
+
+				case EItemType.ColorSlider:
+					custom = UniConsoleCustoms.ColorSlider.Default;
+					break;
+
+				default:
+					Debug.LogWarning($"Input type not supported : {m_InputType}", this);
+					return;
+			}
+
+			switch (m_ValueType.Value)
+			{
+				case EValueType.String:
+					{
+						var result = console.GetInput(m_MessageNameProperty.Value, string.Empty, custom);
+
+						result.Item.Color = m_ItemColor;
+						result.SubscribeToText(m_Text)
+							.AddTo(m_Text);
+					}
+					break;
+
+				case EValueType.Float:
+					{
+						var result = console.GetInput(m_MessageNameProperty.Value, 0f, custom);
+
+						result.Item.Color = m_ItemColor;
+						result.SubscribeToText(m_Text)
+							.AddTo(m_Text);
+					}
+					break;
+
+				case EValueType.Int:
+					{
+						var result = console.GetInput(m_MessageNameProperty.Value, 0, custom);
+
+						result.Item.Color = m_ItemColor;
+						result.SubscribeToText(m_Text)
+							.AddTo(m_Text);
+					}
+					break;
+
+				case EValueType.Color:
+					{
+						var result = console.GetInput(m_MessageNameProperty.Value, Color.red, custom);
+
+						result.Item.Color = m_ItemColor;
+						result.SubscribeToText(m_Text)
+							.AddTo(m_Text);
+					}
+					break;
+
+				case EValueType.Unit:
+					{
+						var result = console.GetInput(m_MessageNameProperty.Value, Unit.Default, custom);
+
+						result.Item.Color = m_ItemColor;
+						result.Select(_ => $"Count : {++m_Count}")
+							.SubscribeToText(m_Text)
+							.AddTo(m_Text);
+					}
+					break;
+			}
+		}
+
+		void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole instance)
+		{
+
+		}
+
+		#endregion
+
+		#region Inspector
+
+		[Header(nameof(UniConsoleSampleText))]
         [SerializeField]
         private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty("message");
 
@@ -59,97 +151,19 @@ namespace SDKTools.Sample
 
         private int m_Count = 0;
 
-        private void Start()
+		private void OnEnable()
+		{
+			UniConsole.Observe(this);
+		}
+
+		private void OnDisable()
+		{
+			UniConsole.Unobserve(this);
+		}
+
+		private void Start()
         {
             m_Text.color = m_ItemColor;
-
-            RegisterAsync().Forget();
-        }
-
-        private async UniTask RegisterAsync()
-        {
-            var console = await UniConsole.OnInitialized.WithCancelOnDestroy(this);
-
-            if (!console.IsValid) { return; }
-
-            ICustom custom;
-
-            switch (m_InputType)
-            {
-                case EItemType.InputField:
-                    custom = UniConsoleCustoms.InputField.Default;
-                    break;
-
-                case EItemType.Button:
-                    custom = UniConsoleCustoms.Button.Default;
-                    break;
-
-                case EItemType.Slider:
-                    custom = UniConsoleCustoms.Slider.Default;
-                    break;
-
-                case EItemType.ColorSlider:
-                    custom = UniConsoleCustoms.ColorSlider.Default;
-                    break;
-
-                default:
-                    Debug.LogWarning($"Input type not supported : {m_InputType}", this);
-                    return;
-            }
-
-            switch (m_ValueType.Value)
-            {
-                case EValueType.String:
-                    {
-                        var result = console.Value.GetInput(m_MessageNameProperty.Value, string.Empty, custom);
-
-                        result.Item.Color = m_ItemColor;
-                        result.SubscribeToText(m_Text)
-                            .AddTo(m_Text);
-                    }
-                    break;
-
-                case EValueType.Float:
-                    {
-                        var result = console.Value.GetInput(m_MessageNameProperty.Value, 0f, custom);
-
-                        result.Item.Color = m_ItemColor;
-                        result.SubscribeToText(m_Text)
-                            .AddTo(m_Text);
-                    }
-                    break;
-
-                case EValueType.Int:
-                    {
-                        var result = console.Value.GetInput(m_MessageNameProperty.Value, 0, custom);
-
-                        result.Item.Color = m_ItemColor;
-                        result.SubscribeToText(m_Text)
-                            .AddTo(m_Text);
-                    }
-                    break;
-
-                case EValueType.Color:
-                    {
-                        var result = console.Value.GetInput(m_MessageNameProperty.Value, Color.red, custom);
-
-                        result.Item.Color = m_ItemColor;
-                        result.SubscribeToText(m_Text)
-                            .AddTo(m_Text);
-                    }
-                    break;
-
-                case EValueType.Unit:
-                    {
-                        var result = console.Value.GetInput(m_MessageNameProperty.Value, Unit.Default, custom);
-
-                        result.Item.Color = m_ItemColor;
-                        result.Select(_ => $"Count : {++m_Count}")
-                            .SubscribeToText(m_Text)
-                            .AddTo(m_Text);
-                    }
-                    break;
-            }
         }
     }
 }

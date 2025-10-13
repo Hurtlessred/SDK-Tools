@@ -50,14 +50,14 @@ namespace SDKTools
 
         private static void Log()
         {
-            Debug.Log($"[SDKTools] SingletonResource is set : {typeof(T).Name}", s_Instance);
+            Debug.Log($"[SDKTools] {nameof(SingletonResource<T>)} is set : {typeof(T).Name}", s_Instance);
         }
 
         private static void LogWarning()
         {
             if (s_WarningDone) { return; }
 
-            Debug.LogWarning($"[SDKTools] SingletonResource is not found : {typeof(T).Name}");
+            Debug.LogWarning($"[SDKTools] {nameof(SingletonResource<T>)} is not found : {typeof(T).Name}");
 
             s_WarningDone = true;
         }

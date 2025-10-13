@@ -2,18 +2,13 @@ using Cysharp.Threading.Tasks;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using UniRx;
 using UnityEngine;
 
 namespace SDKTools.Develop
 {
-    public sealed class UniConsoleStab : AccessibleClass<IUniConsole>, IUniConsole
+    public sealed class UniConsoleStab : IUniConsole
     {
-        public override void OnBrake()
-        {
-        }
-
         #region Static
 
         private static class SubjectHolder<T>
@@ -21,13 +16,11 @@ namespace SDKTools.Develop
             public static SubjectStub<T> Stream { get; } = new SubjectStub<T>();
         }
 
-        public static IManageable Generate()
+        public static void Generate()
         {
             var instance = new UniConsoleStab();
 
-            SetInstance(instance);
-
-            return instance;
+			UniConsole.TrySetInstance(instance);
         }
 
         #endregion
@@ -75,23 +68,6 @@ namespace SDKTools.Develop
         }
 
         void IUniConsole.SendMessage<TData>(string name, TData value) { }
-
-        protected override UniTask OnInitializeAsync()
-        {
-            return UniTask.CompletedTask;
-        }
-
-        protected override UniTask OnTerminateAsync()
-        {
-            return UniTask.CompletedTask;
-        }
-
-        protected override void OnDisposeManaged()
-        {
-            base.OnDisposeManaged();
-
-            RemoveInstance(this);
-        }
     }
 
     public class DisposableStub : IDisposable
