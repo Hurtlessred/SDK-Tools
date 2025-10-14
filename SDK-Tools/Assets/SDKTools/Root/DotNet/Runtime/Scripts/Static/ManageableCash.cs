@@ -27,29 +27,4 @@ namespace SDKTools
             m_Disposables.Clear();
         }
     }
-
-    public static class ManageableCash
-    {
-        private static HashSet<IManageable> m_Managebles = new HashSet<IManageable>();
-
-        public static IReadOnlyCollection<IManageable> Managebles => m_Managebles;
-
-        public static void Add(IManageable manageble)
-        {
-            m_Managebles.Add(manageble);
-        }
-
-        public static void Remove(IManageable manageble)
-        {
-            if (m_Managebles.Contains(manageble))
-            {
-                m_Managebles.Remove(manageble);
-            }
-        }
-
-        public static void Clear()
-        {
-            m_Managebles.Clear();
-        }        
-    }
 }

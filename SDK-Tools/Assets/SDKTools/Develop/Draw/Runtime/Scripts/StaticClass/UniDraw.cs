@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UniRx;
 using UnityEngine;
+using UnityEngine.Pool;
 
 namespace SDKTools.Draw
 {
@@ -283,8 +284,6 @@ namespace SDKTools.Draw
         [Serializable]
         private struct GLStrokeData : IDisposable
         {
-            private static ListPool<Vector3> s_Pool = new ListPool<Vector3>();
-
             [SerializeField]
             public List<Vector3> Stroke;
 
@@ -299,7 +298,7 @@ namespace SDKTools.Draw
 
             public GLStrokeData(IEnumerable<Vector3> stroke, Color color, bool close = false)
             {
-                Stroke = s_Pool.Rent();
+                Stroke = ListPool<Vector3>.Get();
                 Stroke.AddRange(stroke);
 
                 StartColor = color;
@@ -309,7 +308,7 @@ namespace SDKTools.Draw
 
             public GLStrokeData(IEnumerable<Vector3> stroke, Color start, Color end, bool close = false)
             {
-                Stroke = s_Pool.Rent();
+                Stroke = ListPool<Vector3>.Get();
                 Stroke.AddRange(stroke);
 
                 StartColor = start;
@@ -324,7 +323,7 @@ namespace SDKTools.Draw
 
             public void Dispose()
             {
-                s_Pool.Return(Stroke);
+				ListPool<Vector3>.Release(Stroke);
             }
         }
     }
