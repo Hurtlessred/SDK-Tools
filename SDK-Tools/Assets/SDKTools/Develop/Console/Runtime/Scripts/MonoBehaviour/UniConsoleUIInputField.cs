@@ -13,7 +13,7 @@ namespace SDKTools.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageUIInputFieldBase m_UIInputField = default;
+        private UniMessageAdapterUIInputFieldBase m_UIInputField = default;
 
         #endregion Inspector
 
@@ -28,7 +28,7 @@ namespace SDKTools.Develop
 
             if (m_UIInputField == null)
             {
-                m_UIInputField = GetComponentInChildren<UniMessageUIInputFieldBase>();
+                m_UIInputField = GetComponentInChildren<UniMessageAdapterUIInputFieldBase>();
             }
         }
 

@@ -13,7 +13,7 @@ namespace SDKTools.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageUIGraph m_UIGraph = default;
+        private UniMessageAdapterUIGraph m_UIGraph = default;
 
         #endregion Inspector
 
@@ -28,7 +28,7 @@ namespace SDKTools.Develop
 
             if (m_UIGraph == null)
             {
-                m_UIGraph = GetComponentInChildren<UniMessageUIGraph>();
+                m_UIGraph = GetComponentInChildren<UniMessageAdapterUIGraph>();
             }
         }
 

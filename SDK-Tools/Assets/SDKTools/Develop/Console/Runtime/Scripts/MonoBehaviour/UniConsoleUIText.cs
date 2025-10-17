@@ -13,7 +13,7 @@ namespace SDKTools.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageUIText m_UIText = default;
+        private UniMessageAdapterUIText m_UIText = default;
 
         #endregion Inspector
 
@@ -28,7 +28,7 @@ namespace SDKTools.Develop
 
             if (m_UIText == null)
             {
-                m_UIText = GetComponentInChildren<UniMessageUIText>();
+                m_UIText = GetComponentInChildren<UniMessageAdapterUIText>();
             }
         }
 

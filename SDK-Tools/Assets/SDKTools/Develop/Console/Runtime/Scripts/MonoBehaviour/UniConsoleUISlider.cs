@@ -14,7 +14,7 @@ namespace SDKTools.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageUISlider m_UISlider = default;
+        private UniMessageAdapterUISlider m_UISlider = default;
 
         #endregion Inspector
 
@@ -29,7 +29,7 @@ namespace SDKTools.Develop
 
             if (m_UISlider == null)
             {
-                m_UISlider = GetComponentInChildren<UniMessageUISlider>();
+                m_UISlider = GetComponentInChildren<UniMessageAdapterUISlider>();
             }
         }
 

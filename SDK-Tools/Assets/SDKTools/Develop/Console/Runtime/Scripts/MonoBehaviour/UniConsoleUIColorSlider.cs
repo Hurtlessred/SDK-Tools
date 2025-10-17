@@ -16,7 +16,7 @@ namespace SDKTools.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageColorSlider m_UIColorSlider = default;
+        private UniMessageAdapterColorSlider m_UIColorSlider = default;
 
         #endregion Inspector
 

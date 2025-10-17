@@ -13,7 +13,7 @@ namespace SDKTools.Develop
         private UniConsoleScrollItemCommon m_Common = default;
 
         [SerializeField]
-        private UniMessageUIButton m_UIButton = default;
+        private UniMessageAdapterUIButton m_UIButton = default;
 
         #endregion Inspector
 
@@ -28,7 +28,7 @@ namespace SDKTools.Develop
 
             if (m_UIButton == null)
             {
-                m_UIButton = GetComponentInChildren<UniMessageUIButton>();
+                m_UIButton = GetComponentInChildren<UniMessageAdapterUIButton>();
             }
         }
 
