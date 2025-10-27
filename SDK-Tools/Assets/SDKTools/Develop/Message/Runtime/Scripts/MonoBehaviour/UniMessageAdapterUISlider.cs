@@ -2,6 +2,7 @@ using System;
 using UniRx;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Playables;
 using UnityEngine.UI;
 
 namespace SDKTools.Message
@@ -19,8 +20,6 @@ namespace SDKTools.Message
         #endregion Inspector
 
         private float Center => (m_Slider.minValue + m_Slider.maxValue) / 2;
-
-        private string m_MessageName = default;
 
         private readonly DisposableHandler m_Handler = new DisposableHandler();
 
@@ -43,36 +42,36 @@ namespace SDKTools.Message
             m_Handler.DisposeAll();
         }
 
-        private IObservable<TData> RegisterAsSender<TData>(TData value)
+        private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
             Action<float> send;
 
-            switch (value)
+            switch (data)
             {
                 case float f:
                     m_Slider.value = f;
-                    send = x => MessageCache.SendMessage(m_MessageName, x);
+                    send = x => MessageCache.SendMessage(name, x);
                     break;
 
                 case int i:
                     m_Slider.value = i;
-                    send = x => MessageCache.SendMessage(m_MessageName, (int)x);
+                    send = x => MessageCache.SendMessage(name, (int)x);
                     break;
 
                 case bool b:
                     if (b) { m_Slider.value = m_Slider.maxValue; }
                     else { m_Slider.value = m_Slider.minValue; }
 
-                    send = x => MessageCache.SendMessage(m_MessageName, x > Center);
+                    send = x => MessageCache.SendMessage(name, x > Center);
                     break;
 
                 case string s:
                     m_Slider.value = float.Parse(s);
-                    send = x => MessageCache.SendMessage(m_MessageName, x.ToString());
+                    send = x => MessageCache.SendMessage(name, x.ToString());
                     break;
 
                 case Unit u:
-                    send = x => MessageCache.SendMessage(m_MessageName, Unit.Default);
+                    send = x => MessageCache.SendMessage(name, Unit.Default);
                     break;
 
                 default:
@@ -81,45 +80,45 @@ namespace SDKTools.Message
 
             m_Slider.OnValueChangedAsObservable().Subscribe(send).AddTo(m_Handler.Disposer);
 
-            return MessageCache.GetObservable<TData>(m_MessageName);
+            return MessageCache.GetEventReader<TData>(name);
         }
 
-        private IObserver<TData> RegisterAsReceiver<TData>(TData value)
+        private IEventWriter<TData> RegisterAsReceiverInternal<TData>(string name, TData data)
         {
-            switch (value)
+            switch (data)
             {
                 case float v:
                     m_Slider.value = v;
-                    MessageCache.GetObservable<float>(m_MessageName).Subscribe(x => m_Slider.value = x).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<float>(name).Read(x => m_Slider.value = x).AddTo(m_Handler.Disposer);
                     break;
 
                 case int v:
                     m_Slider.value = v;
-                    MessageCache.GetObservable<int>(m_MessageName).Subscribe(x => m_Slider.value = x).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<int>(name).Read(x => m_Slider.value = x).AddTo(m_Handler.Disposer);
                     break;
 
                 case bool v:
                     ImportBool(v);
-                    MessageCache.GetObservable<bool>(m_MessageName).Subscribe(x => ImportBool(x)).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<bool>(name).Read(x => ImportBool(x)).AddTo(m_Handler.Disposer);
                     break;
 
                 case string v:
                     ImportString(v);
-                    MessageCache.GetObservable<string>(m_MessageName).Subscribe(x => ImportString(x)).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<string>(name).Read(x => ImportString(x)).AddTo(m_Handler.Disposer);
                     break;
 
                 default:
-                    ImportDefault(value);
-                    MessageCache.GetObservable<TData>(m_MessageName).Subscribe(x => ImportDefault(x)).AddTo(m_Handler.Disposer);
+                    ImportDefault(data);
+                    MessageCache.GetEventReader<TData>(name).Read(x => ImportDefault(x)).AddTo(m_Handler.Disposer);
                     break;
             }
 
-            return MessageCache.GetObserver<TData>(m_MessageName);
+            return MessageCache.GetEventWriter<TData>(name);
         }
 
-        private void ImportBool(bool value)
+        private void ImportBool(bool data)
         {
-            if (value)
+            if (data)
             {
                 m_Slider.value = m_Slider.maxValue;
             }
@@ -129,22 +128,22 @@ namespace SDKTools.Message
             }
         }
 
-        private void ImportString(string value)
+        private void ImportString(string data)
         {
-            if (float.TryParse(value, out float f))
+            if (float.TryParse(data, out float f))
             {
                 m_Slider.value = f;
             }
             else
             {
                 m_Handler.DisposeAll();
-                Debug.LogWarning($"Parse was failed! {value}");
+                Debug.LogWarning($"Parse was failed! {data}");
             }
         }
 
-        private void ImportDefault<TData>(TData value)
+        private void ImportDefault<TData>(TData data)
         {
-            switch (value)
+            switch (data)
             {
                 case float f:
                     m_Slider.value = f;
@@ -157,34 +156,31 @@ namespace SDKTools.Message
             }
         }
 
-        public IObservable<TData> RegisterAsSender<TData>(string name, TData value)
+        public IEventReader<TData> RegisterAsSender<TData>(string name, TData data)
         {
-            m_MessageName = name;
             m_Slider.interactable = true;
 
             m_Handler.Reset();
 
-            return RegisterAsSender(value);
+            return RegisterAsSenderInternal(name, data);
         }
 
-        public IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+        public IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
-            m_MessageName = name;
             m_Slider.interactable = false;
 
             m_Handler.Reset();
 
-            return RegisterAsReceiver(value);
+            return RegisterAsReceiverInternal(name, data);
         }
 
-        public (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value)
+        public (IEventReader<TData>, IEventWriter<TData>) RegisterAsIO<TData>(string name, TData data)
         {
-            m_MessageName = name;
             m_Slider.interactable = true;
 
             m_Handler.Reset();
 
-            return (RegisterAsSender(value), RegisterAsReceiver(value));
+            return (RegisterAsSenderInternal(name, data), RegisterAsReceiverInternal(name, data));
         }
     }
 }

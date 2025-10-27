@@ -34,38 +34,38 @@ namespace SDKTools.Develop
 
 #endif
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value)
+        public IEventReader<TData> InitializeAsInput<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIButton.RegisterAsSender(name, value);
         }
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
+        public IEventReader<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             return InitializeAsInput(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIButton.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             return InitializeAsOutput(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value)
+        public (IEventReader<TData>, IEventWriter<TData>) InitializeAsIO<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIButton.RegisterAsIO(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
+        public (IEventReader<TData>, IEventWriter<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             return InitializeAsIO(name, value);
         }

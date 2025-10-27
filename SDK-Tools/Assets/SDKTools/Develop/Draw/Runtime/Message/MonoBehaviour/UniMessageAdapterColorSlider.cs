@@ -35,8 +35,6 @@ namespace SDKTools.Message
 
         #endregion Inspector
 
-        private string m_MessageName = default;
-
         private readonly DisposableHandler m_Handler = new DisposableHandler();
 
         protected override void OnDestroy()
@@ -44,90 +42,84 @@ namespace SDKTools.Message
             m_Handler.DisposeAll();
         }
 
-        public IObservable<TData> RegisterAsSender<TData>(TData value)
+        public IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
             m_Handler.Reset();
 
-            switch (value)
+            switch (data)
             {
                 case Color c:
                     Color.RGBToHSV(c, out var h, out var s, out var v);
                     m_SliderH.value = h;
                     m_SliderS.value = s;
                     m_SliderV.value = v;
-                    SliderH.OnValueChangedAsObservable().Subscribe(_ => SendColor()).AddTo(m_Handler.Disposer);
-                    SliderS.OnValueChangedAsObservable().Subscribe(_ => SendColor()).AddTo(m_Handler.Disposer);
-                    SliderV.OnValueChangedAsObservable().Subscribe(_ => SendColor()).AddTo(m_Handler.Disposer);
+                    SliderH.OnValueChangedAsObservable().Subscribe(_ => SendColor(name)).AddTo(m_Handler.Disposer);
+                    SliderS.OnValueChangedAsObservable().Subscribe(_ => SendColor(name)).AddTo(m_Handler.Disposer);
+                    SliderV.OnValueChangedAsObservable().Subscribe(_ => SendColor(name)).AddTo(m_Handler.Disposer);
                     break;
 
                 default:
                     throw new InvalidCastException($"Cast was failed! {typeof(TData).Name}");
             }
 
-            return MessageCache.GetObservable<TData>(m_MessageName);
+            return MessageCache.GetEventReader<TData>(name);
         }
 
-        private void SendColor()
+        private void SendColor(string name)
         {
             var color = Color.HSVToRGB(m_SliderH.value, m_SliderS.value, m_SliderV.value);
 
             m_ColorOutput.color = color;
 
-            if (!string.IsNullOrEmpty(m_MessageName))
+            if (!string.IsNullOrEmpty(name))
             {
-                MessageCache.SendMessage(m_MessageName, color);
+                MessageCache.SendMessage(name, color);
             }
         }
 
-        private IObserver<TData> RegisterAsReceiver<TData>(TData value)
+        private IEventWriter<TData> RegisterAsReceiverInternal<TData>(string name, TData data)
         {
             m_Handler.Reset();
 
-            switch (value)
+            switch (data)
             {
                 case Color c:
                     m_ColorOutput.color = c;
-                    MessageCache.GetObservable<Color>(m_MessageName).Subscribe(x => m_ColorOutput.color = x).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<Color>(name).Read(x => m_ColorOutput.color = x).AddTo(m_Handler.Disposer);
                     break;
 
                 default:
                     throw new InvalidCastException($"Cast was failed! {typeof(TData).Name}");
             }
 
-            return MessageCache.GetObserver<TData>(m_MessageName);
+            return MessageCache.GetEventWriter<TData>(name);
         }
 
-        public IObservable<TData> RegisterAsSender<TData>(string name, TData value)
+        public IEventReader<TData> RegisterAsSender<TData>(string name, TData data)
         {
-            m_MessageName = name;
-
             m_SliderH.interactable = true;
             m_SliderS.interactable = true;
             m_SliderV.interactable = true;
 
-            return RegisterAsSender(value);
+            return RegisterAsSenderInternal(name, data);
         }
 
-        public IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+        public IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
-            m_MessageName = name;
-
             m_SliderH.interactable = false;
             m_SliderS.interactable = false;
             m_SliderV.interactable = false;
 
-            return RegisterAsReceiver(value);
+            return RegisterAsReceiverInternal(name, data);
         }
 
-        public (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value)
+        public (IEventReader<TData>, IEventWriter<TData>) RegisterAsIO<TData>(string name, TData data)
         {
-            m_MessageName = name;
-
             m_SliderH.interactable = true;
             m_SliderS.interactable = true;
             m_SliderV.interactable = true;
 
-            return (RegisterAsSender(value), RegisterAsReceiver(value));
+            return (RegisterAsSenderInternal(name, data), RegisterAsReceiverInternal(name, data));
         }
     }
 }

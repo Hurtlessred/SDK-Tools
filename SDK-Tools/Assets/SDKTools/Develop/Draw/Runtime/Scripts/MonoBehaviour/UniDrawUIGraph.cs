@@ -76,7 +76,7 @@ namespace SDKTools.Draw
             }
         }
 
-        public void AddValue(IList<float> values)
+        public void AddValue(IReadOnlyList<float> values)
         {
             m_ValueContainer.Add(values);
 

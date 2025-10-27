@@ -1,12 +1,86 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
 using UnityEngine;
 
 
 namespace SDKTools
 {
+	public static class ValueDisposable
+	{
+		public static Disposable Default() => new();
+
+		public static Disposable Create(Action onDispose) => new(onDispose);
+
+		public readonly struct Disposable : IDisposable
+		{
+			private readonly Action onDispose;
+
+			internal Disposable(Action onDispose)
+			{
+				this.onDispose = onDispose;
+			}
+
+			void IDisposable.Dispose()
+			{
+				onDispose?.Invoke();
+			}
+		}
+
+		public static Disposable<T> Create<T>(T state, Action<T> onDispose) => new(state, onDispose);
+
+		public readonly struct Disposable<T> : IDisposable
+		{
+			private readonly T state;
+			private readonly Action<T> onDispose;
+
+			internal Disposable(T state, Action<T> onDispose)
+			{
+				this.state = state;
+				this.onDispose = onDispose;
+			}
+
+			void IDisposable.Dispose()
+			{
+				onDispose?.Invoke(state);
+			}
+		}
+
+		public static Disposable<T0, T1> Create<T0, T1>(T0 state0, T1 state1,  Action<T0, T1> onDispose) => new(state0, state1, onDispose);
+
+		public readonly struct Disposable<T0, T1> : IDisposable
+		{
+			private readonly T0 state0;
+			private readonly T1 state1;
+			private readonly Action<T0, T1> onDispose;
+
+			internal Disposable(T0 state0, T1 state1, Action<T0, T1> onDispose)
+			{
+				this.state0 = state0;
+				this.state1 = state1;
+				this.onDispose = onDispose;
+			}
+
+			void IDisposable.Dispose()
+			{
+				onDispose?.Invoke(state0, state1);
+			}
+		}
+	}
+
+	public static class Utility
+	{
+		public static ValueDisposable.Disposable<T[]> RentCopyedCollection<T>(ICollection<T> collection, out ReadOnlySpan<T> span)
+		{
+			var array = ArrayPool<T>.Shared.Rent(collection.Count);
+			collection.CopyTo(array, 0);
+
+			span = new ReadOnlySpan<T>(array, 0, collection.Count);
+
+			return ValueDisposable.Create(array, array => ArrayPool<T>.Shared.Return(array));
+		}
+	}
+
 	public static class StaticHolder<TInstance> where TInstance : class
 	{
 		public interface IObserver

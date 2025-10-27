@@ -2,59 +2,62 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using UniRx;
+
 
 namespace SDKTools.Message
 {
     public static class MessageCache
     {
-        public static IObservable<TData> GetObservable<TData>(string name)
+        public static IEventReader<TData> GetEventReader<TData>(string name)
         {
-            return MessageCacheOf<TData>.GetSubject(name);
+            return MessageCacheOf<TData>.Get(name);
         }
 
-        public static IObserver<TData> GetObserver<TData>(string name)
+        public static IEventWriter<TData> GetEventWriter<TData>(string name)
         {
-            return MessageCacheOf<TData>.GetSubject(name);
+            return MessageCacheOf<TData>.Get(name);
         }
 
-        public static void SendMessage<TData>(string name, TData value)
+        public static void SendMessage<TData>(string name, TData data)
         {
-            var subject = MessageCacheOf<TData>.GetSubject(name);
-
-            subject.OnNext(value);
+            MessageCacheOf<TData>.Write(name, data);
         }
 
         private static class MessageCacheOf<TData>
         {
-            private static ConcurrentDictionary<string, ISubject<TData>> s_Dictionary = new ConcurrentDictionary<string, ISubject<TData>>();
+            private static ConcurrentDictionary<string, IEventBus<TData>> s_Dictionary = new ConcurrentDictionary<string, IEventBus<TData>>();
 
-            private static readonly Subject<KeyValuePair<string, ISubject<TData>>> m_MessageAdded = new Subject<KeyValuePair<string, ISubject<TData>>>();
+            private static readonly EventBus<KeyValuePair<string, IEventBus<TData>>> m_MessageAdded = new EventBus<KeyValuePair<string, IEventBus<TData>>>();
 
-            public static IObservable<KeyValuePair<string, ISubject<TData>>> OnMessageAdded()
+            public static IEventReader<KeyValuePair<string, IEventBus<TData>>> OnMessageAdded()
             {
                 return m_MessageAdded;
             }
 
-            private static readonly Subject<KeyValuePair<string, ISubject<TData>>> m_MessageRemoved = new Subject<KeyValuePair<string, ISubject<TData>>>();
+            private static readonly EventBus<KeyValuePair<string, IEventBus<TData>>> m_MessageRemoved = new EventBus<KeyValuePair<string, IEventBus<TData>>>();
 
-            public static IObservable<KeyValuePair<string, ISubject<TData>>> OnMessageRemoved()
+            public static IEventReader<KeyValuePair<string, IEventBus<TData>>> OnMessageRemoved()
             {
                 return m_MessageRemoved;
             }
 
-            public static ISubject<TData> GetSubject(string name)
+            public static IEventBus<TData> Get(string name)
             {
-                return s_Dictionary.GetOrAdd(name, GenerateSubject(name));
+                return s_Dictionary.GetOrAdd(name, GenerateBus(name));
             }
 
-            public static bool RemoveSubject(string name)
+			public static void Write(string name, TData data)
+			{
+				Get(name).Write(data);
+			}
+
+            public static bool Remove(string name)
             {
-                var result = s_Dictionary.TryRemove(name, out ISubject<TData> subject);
+                var result = s_Dictionary.TryRemove(name, out IEventBus<TData> subject);
 
                 if (result)
                 {
-                    m_MessageRemoved.OnNext(new KeyValuePair<string, ISubject<TData>>(name, subject));
+                    m_MessageRemoved.Write(new KeyValuePair<string, IEventBus<TData>>(name, subject));
                 }
 
                 return result;
@@ -65,13 +68,13 @@ namespace SDKTools.Message
                 return s_Dictionary.Keys.ToArray();
             }
 
-            private static ISubject<TData> GenerateSubject(string name)
+            private static IEventBus<TData> GenerateBus(string name)
             {
-                var subject = new Subject<TData>();
+                var bus = new EventBus<TData>();
 
-                m_MessageAdded.OnNext(new KeyValuePair<string, ISubject<TData>>(name, subject));
+                m_MessageAdded.Write(new KeyValuePair<string, IEventBus<TData>>(name, bus));
 
-                return subject;
+                return bus;
             }
         }
     }

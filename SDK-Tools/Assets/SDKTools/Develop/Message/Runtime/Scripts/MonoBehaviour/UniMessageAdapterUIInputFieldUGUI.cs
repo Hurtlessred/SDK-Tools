@@ -3,6 +3,7 @@ using UniRx;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace SDKTools.Message
 {
@@ -16,8 +17,6 @@ namespace SDKTools.Message
         public InputField InputField => m_InputField;
 
         #endregion Inspector
-
-        private string m_MessageName = default;
 
         private readonly DisposableHandler m_Handler = new DisposableHandler();
 
@@ -40,15 +39,15 @@ namespace SDKTools.Message
             m_Handler.DisposeAll();
         }
 
-        private IObservable<TData> RegisterAsSender<TData>(TData value)
+        private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
             Action<string> send;
 
-            switch (value)
+            switch (data)
             {
                 case string s:
                     m_InputField.text = s;
-                    send = x => MessageCache.SendMessage(m_MessageName, x);
+                    send = x => MessageCache.SendMessage(name, x);
                     break;
 
                 case float f:
@@ -57,7 +56,7 @@ namespace SDKTools.Message
                     {
                         if (float.TryParse(x, out var result))
                         {
-                            MessageCache.SendMessage(m_MessageName, result);
+                            MessageCache.SendMessage(name, result);
                         }
                     };
                     break;
@@ -68,7 +67,7 @@ namespace SDKTools.Message
                     {
                         if (int.TryParse(x, out var result))
                         {
-                            MessageCache.SendMessage(m_MessageName, result);
+                            MessageCache.SendMessage(name, result);
                         }
                     };
                     break;
@@ -79,7 +78,7 @@ namespace SDKTools.Message
                     {
                         if (byte.TryParse(x, out var result))
                         {
-                            MessageCache.SendMessage(m_MessageName, result);
+                            MessageCache.SendMessage(name, result);
                         }
                     };
                     break;
@@ -90,7 +89,7 @@ namespace SDKTools.Message
                     {
                         if (bool.TryParse(x, out var result))
                         {
-                            MessageCache.SendMessage(m_MessageName, result);
+                            MessageCache.SendMessage(name, result);
                         }
                     };
                     break;
@@ -99,7 +98,7 @@ namespace SDKTools.Message
                     m_InputField.text = u.ToString();
                     send = x =>
                     {
-                        MessageCache.SendMessage(m_MessageName, Unit.Default);
+                        MessageCache.SendMessage(name, Unit.Default);
                     };
                     break;
 
@@ -109,55 +108,52 @@ namespace SDKTools.Message
 
             m_InputField.OnValueChangedAsObservable().Subscribe(send).AddTo(m_Handler.Disposer);
 
-            return MessageCache.GetObservable<TData>(m_MessageName);
+            return MessageCache.GetEventReader<TData>(name);
         }
 
-        private IObserver<TData> RegisterAsReceiver<TData>(TData value)
+        private IEventWriter<TData> RegisterAsReceiverInternal<TData>(string name, TData data)
         {
-            switch (value)
+            switch (data)
             {
                 case string v:
                     m_InputField.text = v;
-                    MessageCache.GetObservable<string>(m_MessageName).Subscribe(x => m_InputField.text = x).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<string>(name).Read(x => m_InputField.text = x).AddTo(m_Handler.Disposer);
                     break;
 
                 default:
-                    m_InputField.text = value.ToString();
-                    MessageCache.GetObservable<TData>(m_MessageName).Subscribe(x => m_InputField.text = x.ToString()).AddTo(m_Handler.Disposer);
+                    m_InputField.text = data.ToString();
+                    MessageCache.GetEventReader<TData>(name).Read(x => m_InputField.text = x.ToString()).AddTo(m_Handler.Disposer);
                     break;
             }
 
-            return MessageCache.GetObserver<TData>(m_MessageName);
+            return MessageCache.GetEventWriter<TData>(name);
         }
 
-        public override IObservable<TData> RegisterAsSender<TData>(string name, TData value)
+        public override IEventReader<TData> RegisterAsSender<TData>(string name, TData data)
         {
-            m_MessageName = name;
             m_InputField.interactable = true;
 
             m_Handler.Reset();
 
-            return RegisterAsSender(value);
+            return RegisterAsSenderInternal(name, data);
         }
 
-        public override IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+        public override IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
-            m_MessageName = name;
             m_InputField.interactable = false;
 
             m_Handler.Reset();
 
-            return RegisterAsReceiver(value);
+            return RegisterAsReceiverInternal(name, data);
         }
 
-        public override (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value)
+        public override (IEventReader<TData>, IEventWriter<TData>) RegisterAsIO<TData>(string name, TData data)
         {
-            m_MessageName = name;
             m_InputField.interactable = true;
 
             m_Handler.Reset();
 
-            return (RegisterAsSender(value), RegisterAsReceiver(value));
+            return (RegisterAsSenderInternal(name, data), RegisterAsReceiverInternal(name, data));
         }
     }
 }

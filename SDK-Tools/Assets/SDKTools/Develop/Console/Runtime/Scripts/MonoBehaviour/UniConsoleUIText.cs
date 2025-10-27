@@ -34,14 +34,14 @@ namespace SDKTools.Develop
 
 #endif
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData data)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData data)
         {
             m_Common.Initialize(name, this);
 
             return m_UIText.RegisterAsReceiver(name, data);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData data, UniConsoleCustoms.IText custom)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData data, UniConsoleCustoms.IText custom)
         {
             return InitializeAsOutput(name, data);
         }

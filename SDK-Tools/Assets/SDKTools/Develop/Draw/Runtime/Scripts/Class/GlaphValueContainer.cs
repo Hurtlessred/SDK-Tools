@@ -44,7 +44,7 @@ namespace SDKTools.Draw
             }
         }
 
-        public void Add(IList<float> values)
+        public void Add(IReadOnlyList<float> values)
         {
             if (ValuePerFrame)
             {

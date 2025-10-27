@@ -34,14 +34,14 @@ namespace SDKTools.Develop
 
 #endif
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIGraph.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IUIGraph custom)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IUIGraph custom)
         {
             var rect = transform as RectTransform;
             var header = m_Common.transform as RectTransform;

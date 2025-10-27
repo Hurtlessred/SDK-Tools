@@ -23,8 +23,6 @@ namespace SDKTools.Message
 
         #endregion Inspector
 
-        private string m_MessageName = default;
-
         private readonly DisposableHandler m_Handler = new DisposableHandler();
 
 #if UNITY_EDITOR
@@ -46,41 +44,39 @@ namespace SDKTools.Message
             m_Handler.DisposeAll();
         }
 
-        public IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+        public IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
-            m_MessageName = name;
-
             m_Handler.Reset();
 
-            switch (value)
+            switch (data)
             {
                 case float v:
                     m_Graph.AddValue(v);
-                    MessageCache.GetObservable<float>(m_MessageName).Subscribe(x => m_Graph.AddValue(x)).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<float>(name).Read(x => m_Graph.AddValue(x)).AddTo(m_Handler.Disposer);
                     break;
 
                 case int v:
                     m_Graph.AddValue(v);
-                    MessageCache.GetObservable<int>(m_MessageName).Subscribe(x => m_Graph.AddValue(x)).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<int>(name).Read(x => m_Graph.AddValue(x)).AddTo(m_Handler.Disposer);
                     break;
 
                 case bool v:
                     ImportBool(v);
-                    MessageCache.GetObservable<bool>(m_MessageName).Subscribe(x => ImportBool(x)).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<bool>(name).Read(x => ImportBool(x)).AddTo(m_Handler.Disposer);
                     break;
 
                 case string v:
                     ImportString(v);
-                    MessageCache.GetObservable<string>(m_MessageName).Subscribe(x => ImportString(x)).AddTo(m_Handler.Disposer);
+                    MessageCache.GetEventReader<string>(name).Read(x => ImportString(x)).AddTo(m_Handler.Disposer);
                     break;
 
                 default:
-                    ImportDefault(value);
-                    MessageCache.GetObservable<TData>(m_MessageName).Subscribe(x => ImportDefault(x)).AddTo(m_Handler.Disposer);
+                    ImportDefault(data);
+                    MessageCache.GetEventReader<TData>(name).Read(x => ImportDefault(x)).AddTo(m_Handler.Disposer);
                     break;
             }
 
-            return MessageCache.GetObserver<TData>(m_MessageName);
+            return MessageCache.GetEventWriter<TData>(name);
         }
 
         private void ImportBool(bool value)
@@ -108,9 +104,9 @@ namespace SDKTools.Message
             }
         }
 
-        private void ImportDefault<TData>(TData value)
+        private void ImportDefault<TData>(TData data)
         {
-            switch (value)
+            switch (data)
             {
                 case float f:
                     m_Graph.AddValue(f);

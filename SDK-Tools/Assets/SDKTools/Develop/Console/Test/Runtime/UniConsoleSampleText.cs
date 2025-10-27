@@ -1,8 +1,5 @@
-using Cysharp.Threading.Tasks;
 using SDKTools.Develop;
-using SDKTools.Extensions;
 using System;
-using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,16 +17,6 @@ namespace SDKTools.Sample
             Unit,
         }
 
-        [Serializable]
-        private class ValueTypeReactiveProperty : ReactiveProperty<EValueType> { }
-
-#if UNITY_EDITOR
-
-        [UnityEditor.CustomPropertyDrawer(typeof(ValueTypeReactiveProperty))]
-        private class ExtendInspectorDisplayDrawer : InspectorDisplayDrawer { }
-
-#endif
-
         public enum EItemType
         {
             InputField,
@@ -42,6 +29,8 @@ namespace SDKTools.Sample
 
 		void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
 		{
+			m_Handler.Reset();
+
 			ICustom custom;
 
 			switch (m_InputType)
@@ -67,56 +56,50 @@ namespace SDKTools.Sample
 					return;
 			}
 
-			switch (m_ValueType.Value)
+			switch (m_ValueType)
 			{
 				case EValueType.String:
 					{
-						var result = console.GetInput(m_MessageNameProperty.Value, string.Empty, custom);
+						var input = console.GetInput(m_MessageName, string.Empty, custom);
 
-						result.Item.Color = m_ItemColor;
-						result.SubscribeToText(m_Text)
-							.AddTo(m_Text);
+						input.Item.Color = m_ItemColor;
+						input.Read(x => m_Text.text = x).AddTo(m_Handler.Disposer);
 					}
 					break;
 
 				case EValueType.Float:
 					{
-						var result = console.GetInput(m_MessageNameProperty.Value, 0f, custom);
+						var input = console.GetInput(m_MessageName, 0f, custom);
 
-						result.Item.Color = m_ItemColor;
-						result.SubscribeToText(m_Text)
-							.AddTo(m_Text);
+						input.Item.Color = m_ItemColor;
+						input.Read(x => m_Text.text = x.ToString()).AddTo(m_Handler.Disposer);
 					}
 					break;
 
 				case EValueType.Int:
 					{
-						var result = console.GetInput(m_MessageNameProperty.Value, 0, custom);
+						var input = console.GetInput(m_MessageName, 0, custom);
 
-						result.Item.Color = m_ItemColor;
-						result.SubscribeToText(m_Text)
-							.AddTo(m_Text);
+						input.Item.Color = m_ItemColor;
+						input.Read(x => m_Text.text = x.ToString()).AddTo(m_Handler.Disposer);
 					}
 					break;
 
 				case EValueType.Color:
 					{
-						var result = console.GetInput(m_MessageNameProperty.Value, Color.red, custom);
+						var input = console.GetInput(m_MessageName, Color.red, custom);
 
-						result.Item.Color = m_ItemColor;
-						result.SubscribeToText(m_Text)
-							.AddTo(m_Text);
+						input.Item.Color = m_ItemColor;
+						input.Read(x => m_Text.text = x.ToString()).AddTo(m_Handler.Disposer);
 					}
 					break;
 
 				case EValueType.Unit:
 					{
-						var result = console.GetInput(m_MessageNameProperty.Value, Unit.Default, custom);
+						var input = console.GetInput(m_MessageName, Unit.Default, custom);
 
-						result.Item.Color = m_ItemColor;
-						result.Select(_ => $"Count : {++m_Count}")
-							.SubscribeToText(m_Text)
-							.AddTo(m_Text);
+						input.Item.Color = m_ItemColor;
+						input.Read(_ => m_Text.text = $"Count : {++m_Count}").AddTo(m_Handler.Disposer);
 					}
 					break;
 			}
@@ -124,7 +107,7 @@ namespace SDKTools.Sample
 
 		void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole instance)
 		{
-
+			m_Handler.DisposeAll();
 		}
 
 		#endregion
@@ -133,10 +116,10 @@ namespace SDKTools.Sample
 
 		[Header(nameof(UniConsoleSampleText))]
         [SerializeField]
-        private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty("message");
+        private string m_MessageName = "message";
 
         [SerializeField]
-        private ValueTypeReactiveProperty m_ValueType = new ValueTypeReactiveProperty();
+        private EValueType m_ValueType = EValueType.String;
 
         [SerializeField]
         private EItemType m_InputType = EItemType.InputField;
@@ -148,6 +131,8 @@ namespace SDKTools.Sample
         private Color m_ItemColor = Color.gray;
 
         #endregion Inspector
+
+		private DisposableHandler m_Handler = new DisposableHandler();
 
         private int m_Count = 0;
 

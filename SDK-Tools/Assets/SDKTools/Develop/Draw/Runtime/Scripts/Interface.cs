@@ -12,7 +12,7 @@ namespace SDKTools.Draw
 
         void AddValue(float value);
 
-        void AddValue(IList<float> values);
+        void AddValue(IReadOnlyList<float> values);
 
         void ClearValues();
     }

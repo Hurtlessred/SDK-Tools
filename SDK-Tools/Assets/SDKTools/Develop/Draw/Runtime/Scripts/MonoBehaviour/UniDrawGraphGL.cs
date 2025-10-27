@@ -47,7 +47,7 @@ namespace SDKTools.Draw
             m_ValueContainer.Add(value);
         }
 
-        public void AddValue(IList<float> values)
+        public void AddValue(IReadOnlyList<float> values)
         {
             m_ValueContainer.Add(values);
         }

@@ -1,8 +1,6 @@
-using Cysharp.Threading.Tasks;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 
 namespace SDKTools.Develop
@@ -11,113 +9,125 @@ namespace SDKTools.Develop
     {
         #region Static
 
-        private static class SubjectHolder<T>
+        private static class EventBusHolder<TData>
         {
-            public static SubjectStub<T> Stream { get; } = new SubjectStub<T>();
+            public static EventBusStub<TData> Bus { get; } = new EventBusStub<TData>();
         }
 
         public static void Generate()
         {
-            var instance = new UniConsoleStab();
-
-			UniConsole.TrySetInstance(instance);
+			UniConsole.TrySetInstance(new UniConsoleStab());
         }
 
-        #endregion
+		#endregion
 
-        private UniConsoleItmeStub m_UniConsoleItemStab = new UniConsoleItmeStub();
+		private UniConsoleItmeStub m_UniConsoleItemStab = new UniConsoleItmeStub();
 
-        IObservable<TData> IUniConsole.GetObservable<TData>(string name)
+        IEventReader<TData> IUniConsole.GetEventReader<TData>(string name)
         {
-            return SubjectHolder<TData>.Stream;
+            return EventBusHolder<TData>.Bus;
         }
 
-        IObserver<TData> IUniConsole.GetObserver<TData>(string name)
+		IEventWriter<TData> IUniConsole.GetEventWriter<TData>(string name)
         {
-            return SubjectHolder<TData>.Stream;
+            return EventBusHolder<TData>.Bus;
         }
 
-        ResultInput<TData> IUniConsole.GetInput<TData>(string name, TData value)
+        ConsoleInput<TData> IUniConsole.GetInput<TData>(string name, TData value)
         {
-            return new ResultInput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
+            return new ConsoleInput<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus);
         }
 
-        ResultInput<TData> IUniConsole.GetInput<TData>(string name, TData value, ICustom custom)
+        ConsoleInput<TData> IUniConsole.GetInput<TData>(string name, TData value, ICustom custom)
         {
-            return new ResultInput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
+            return new ConsoleInput<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus);
         }
 
-        ResultOutput<TData> IUniConsole.GetOutput<TData>(string name, TData value)
+        ConsoleOutput<TData> IUniConsole.GetOutput<TData>(string name, TData value)
         {
-            return new ResultOutput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
+            return new ConsoleOutput<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus);
         }
 
-        ResultOutput<TData> IUniConsole.GetOutput<TData>(string name, TData value, ICustom custom)
+        ConsoleOutput<TData> IUniConsole.GetOutput<TData>(string name, TData value, ICustom custom)
         {
-            return new ResultOutput<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream);
+            return new ConsoleOutput<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus);
         }
 
-        ResultIO<TData> IUniConsole.GetIO<TData>(string name, TData value)
+        ConsoleIO<TData> IUniConsole.GetIO<TData>(string name, TData value)
         {
-            return new ResultIO<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream, SubjectHolder<TData>.Stream);
+            return new ConsoleIO<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus, EventBusHolder<TData>.Bus);
         }
 
-        ResultIO<TData> IUniConsole.GetIO<TData>(string name, TData value, ICustom custom)
+        ConsoleIO<TData> IUniConsole.GetIO<TData>(string name, TData value, ICustom custom)
         {
-            return new ResultIO<TData>(m_UniConsoleItemStab, SubjectHolder<TData>.Stream, SubjectHolder<TData>.Stream);
+            return new ConsoleIO<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus, EventBusHolder<TData>.Bus);
         }
 
         void IUniConsole.SendMessage<TData>(string name, TData value) { }
-    }
+
+		public bool RequestRegister(string name, IUniConsoleItem registerable)
+		{
+			return true;
+		}
+
+		public bool RequestUnregister(string name, IUniConsoleItem registerable)
+		{
+			return true;
+		}
+	}
 
     public class DisposableStub : IDisposable
     {
         public void Dispose() { }
     }
 
-    public class SubjectStub<T> : ISubject<T>
+    public class EventBusStub<TData> : IEventBus<TData>
     {
         private static DisposableStub s_DisposableStab = new DisposableStub();
 
-        public void OnCompleted() { }
+		public IDisposable Read(Action<TData> action)
+		{
+			return s_DisposableStab;
+		}
 
-        public void OnError(Exception error) { }
-
-        public void OnNext(T value) { }
-
-        public IDisposable Subscribe(IObserver<T> observer)
-        {
-            return s_DisposableStab;
-        }
-    }
+		public void Write(TData data)
+		{
+			
+		}
+	}
 
     public class UniConsoleItmeStub : IUniConsoleItem
     {
-        public Color Color { get; set; } = Color.white;
+		public Color Color { get; set; } = Color.white;
 
-        private static class SubjectHolder<T>
+        private static class EventBusHolder<T>
         {
-            public static SubjectStub<T> Stream { get; } = new SubjectStub<T>();
+            public static EventBusStub<T> Bus { get; } = new EventBusStub<T>();
         }
 
-        private UniTaskCompletionSource m_Disposing = new UniTaskCompletionSource();
-
-        public IObserver<TData> Initialize<TData>(string name)
+        public IEventWriter<TData> Initialize<TData>(string name)
         {
-            return SubjectHolder<TData>.Stream;
+            return EventBusHolder<TData>.Bus;
         }
 
-        public IObserver<TData> Initialize<TData>(string name, UniConsoleCustoms.IUIGraph custom)
+        public IEventWriter<TData> Initialize<TData>(string name, UniConsoleCustoms.IUIGraph custom)
         {
-            return SubjectHolder<TData>.Stream;
+            return EventBusHolder<TData>.Bus;
         }
 
-        public UniTask OnDisposing => m_Disposing.Task;
-        public bool Disposed => m_Disposing.Task.Status != UniTaskStatus.Pending;
+		public void OnRegistered(string name, IUniConsole registry)
+		{
 
-        public void Dispose()
-        {
-            m_Disposing.TrySetResult();
-        }
-    }
+		}
+
+		public void OnUnregistered(string name, IUniConsole registry)
+		{
+
+		}
+
+		public void Dispose()
+		{
+
+		}
+	}
 }

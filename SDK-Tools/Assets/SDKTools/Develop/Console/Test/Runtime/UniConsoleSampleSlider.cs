@@ -1,9 +1,6 @@
 using SDKTools.Develop;
-using SDKTools.Extensions;
 using System;
 using System.Collections.Generic;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,14 +22,6 @@ namespace SDKTools.Sample
             Int,
         }
 
-        [Serializable]
-        private class ValueTypeReactiveProperty : ReactiveProperty<EValueType> { }
-
-#if UNITY_EDITOR
-        [UnityEditor.CustomPropertyDrawer(typeof(ValueTypeReactiveProperty))]
-        private class ExtendInspectorDisplayDrawer : InspectorDisplayDrawer { }
-#endif
-
         public enum EItemType
         {
             Text,
@@ -44,12 +33,27 @@ namespace SDKTools.Sample
 
 		void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
 		{
-			RegisterItem(console);
+			m_Handler.Reset();
+
+			switch (m_ValueType)
+			{
+				case EValueType.String:
+					RegisterString(console);
+					break;
+
+				case EValueType.Float:
+					RegisterFloat(console);
+					break;
+
+				case EValueType.Int:
+					RegisterInt(console);
+					break;
+			}
 		}
 
 		void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole instance)
 		{
-
+			m_Handler.DisposeAll();
 		}
 
 		#endregion
@@ -58,13 +62,13 @@ namespace SDKTools.Sample
 
 		[Header(nameof(UniConsoleSampleSlider))]
         [SerializeField]
-        private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty("message");
+        private string m_MessageName = "message";
 
         [SerializeField]
         private EDirectionType m_DirectionType = EDirectionType.Output;
 
         [SerializeField]
-        private ValueTypeReactiveProperty m_ValueType = new ValueTypeReactiveProperty();
+        private EValueType m_ValueType = EValueType.String;
 
         [SerializeField]
         private EItemType m_ItemType = EItemType.Text;
@@ -77,6 +81,8 @@ namespace SDKTools.Sample
 
 		#endregion Inspector
 
+		private DisposableHandler m_Handler = new DisposableHandler();
+
 		private void Awake()
         {
             var colors = m_Slider.colors;
@@ -86,32 +92,14 @@ namespace SDKTools.Sample
         }
 
 		private void OnEnable()
-		{
+		{			
 			UniConsole.Observe(this);
 		}
 
 		private void OnDisable()
 		{
-			UniConsole.Unobserve(this);
+			UniConsole.Unobserve(this);			
 		}
-
-        private void RegisterItem(IUniConsole console)
-        {
-            switch (m_ValueType.Value)
-            {
-                case EValueType.String:
-                    RegisterString(console);
-                    break;
-
-                case EValueType.Float:
-                    RegisterFloat(console);
-                    break;
-
-                case EValueType.Int:
-                    RegisterInt(console);
-                    break;
-            }
-        }
 
         private void RegisterString(IUniConsole console)
         {
@@ -157,7 +145,7 @@ namespace SDKTools.Sample
                             Debug.LogWarning($"Input type not supported : {m_ItemType}", this);
                             return;
                     }
-                    RegisterInputAsync(console, custom, value, input);
+                    RegisterInput(console, custom, value, input);
                     break;
 
                 case EDirectionType.Output:
@@ -179,7 +167,7 @@ namespace SDKTools.Sample
                             Debug.LogWarning($"Output type not supported : {m_ItemType}", this);
                             return;
                     }
-                    RegisterOutputAsync(console, custom, value, output);
+                    RegisterOutput(console, custom, value, output);
                     break;
 
                 case EDirectionType.IO:
@@ -193,46 +181,43 @@ namespace SDKTools.Sample
                             Debug.LogWarning($"IO type not supported : {m_ItemType}", this);
                             return;
                     }
-                    RegisterIOAsync(console, custom, value, input, output);
+                    RegisterIO(console, custom, value, input, output);
                     break;
             }
         }
 
-        private void RegisterInputAsync<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input)
+        private void RegisterInput<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input)
         {
-            var result = console.GetInput(m_MessageNameProperty.Value, value, custom);
+            var consoleInput = console.GetInput(m_MessageName, value, custom);
 
-            result.Item.Color = m_ItemColor;
+            consoleInput.Item.Color = m_ItemColor;
 
             m_Slider.interactable = false;
-            result.Subscribe(x => input(x)).AddTo(this);
+
+            consoleInput.Read(x => input(x)).AddTo(m_Handler.Disposer);
         }
 
-        private void RegisterOutputAsync<TData>(IUniConsole console, ICustom custom, TData value, Func<TData> output)
+        private void RegisterOutput<TData>(IUniConsole console, ICustom custom, TData value, Func<TData> output)
         {
-            var result = console.GetOutput(m_MessageNameProperty.Value, value, custom);
+            var consoleOutput = console.GetOutput(m_MessageName, value, custom);
 
-            result.Item.Color = m_ItemColor;
+            consoleOutput.Item.Color = m_ItemColor;
 
             m_Slider.interactable = true;
-            m_Slider
-                .OnValueChangedAsObservable()
-                .Subscribe(x => result.Send(output()))
-                .AddTo(this);
+
+			m_Slider.onValueChanged.Read(x => consoleOutput.Write(output())).AddTo(m_Handler.Disposer);
         }
 
-        private void RegisterIOAsync<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input, Func<TData> output)
+        private void RegisterIO<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input, Func<TData> output)
         {
-            var result = console.GetIO(m_MessageNameProperty.Value, value, custom);
+            var consoleIO = console.GetIO(m_MessageName, value, custom);
 
-            result.Item.Color = m_ItemColor;
+            consoleIO.Item.Color = m_ItemColor;
 
             m_Slider.interactable = true;
-            result.Subscribe(x => input(x)).AddTo(this);
-            m_Slider
-                .OnValueChangedAsObservable()
-                .Subscribe(x => result.Send(output()))
-                .AddTo(this);
+            
+			consoleIO.Read(x => input(x)).AddTo(m_Handler.Disposer);
+            m_Slider.onValueChanged.Read(x => consoleIO.Write(output())).AddTo(m_Handler.Disposer);
         }
     }
 }

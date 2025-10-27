@@ -34,38 +34,38 @@ namespace SDKTools.Develop
 
 #endif
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value)
+        public IEventReader<TData> InitializeAsInput<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIInputField.RegisterAsSender(name, value);
         }
 
-        public IObservable<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
+        public IEventReader<TData> InitializeAsInput<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             return InitializeAsInput(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIInputField.RegisterAsReceiver(name, value);
         }
 
-        public IObserver<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
+        public IEventWriter<TData> InitializeAsOutput<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             return InitializeAsOutput(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value)
+        public (IEventReader<TData>, IEventWriter<TData>) InitializeAsIO<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 
             return m_UIInputField.RegisterAsIO(name, value);
         }
 
-        public (IObservable<TData>, IObserver<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
+        public (IEventReader<TData>, IEventWriter<TData>) InitializeAsIO<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             return InitializeAsIO(name, value);
         }

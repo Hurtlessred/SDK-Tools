@@ -1,5 +1,6 @@
 using System;
 using UniRx;
+using Unity.Plastic.Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -44,40 +45,46 @@ namespace SDKTools.Message
             m_Handler.DisposeAll();
         }
 
-        private IObservable<TData> RegisterAsSenderInternal<TData>(string name, TData value)
-        {
-            m_Button.OnClickAsObservable().Subscribe(x => MessageCache.SendMessage(name, value)).AddTo(m_Handler.Disposer);
+		private void MessageToText<TData>(TData data)
+		{
+			m_Text.text = data.ToString();
+		}
 
-            return MessageCache.GetObservable<TData>(name);
+        private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
+        {
+            m_Button.OnClickAsObservable().Subscribe(x => MessageCache.SendMessage(name, data)).AddTo(m_Handler.Disposer);
+
+            return MessageCache.GetEventReader<TData>(name);
         }
 
-        private IObserver<TData> RegisterAsReceiverInternal<TData>(string name, TData value)
+        private IEventWriter<TData> RegisterAsReceiverInternal<TData>(string name, TData data)
         {
-            m_Text.text = value.ToString();
-            MessageCache.GetObservable<TData>(name).SubscribeToText(m_Text).AddTo(m_Handler.Disposer);
+			MessageToText(data);
 
-            return MessageCache.GetObserver<TData>(name);
+			MessageCache.GetEventReader<TData>(name).Read(MessageToText).AddTo(m_Handler.Disposer);
+
+            return MessageCache.GetEventWriter<TData>(name);
         }
 
-        public IObservable<TData> RegisterAsSender<TData>(string name, TData value)
+		public IEventReader<TData> RegisterAsSender<TData>(string name, TData data)
         {
             m_Button.interactable = true;
 
             m_Handler.Reset();
 
-            return RegisterAsSenderInternal(name, value);
+            return RegisterAsSenderInternal(name, data);
         }
 
-        public IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+        public IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
             m_Button.interactable = false;
 
             m_Handler.Reset();
 
-            return RegisterAsReceiverInternal(name, value);
+            return RegisterAsReceiverInternal(name, data);
         }
 
-        public (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value)
+        public (IEventReader<TData>, IEventWriter<TData>) RegisterAsIO<TData>(string name, TData value)
         {
             m_Button.interactable = true;
             

@@ -2,7 +2,6 @@ using SDKTools;
 using SDKTools.Develop;
 using System.Collections;
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 
 
@@ -18,7 +17,7 @@ public class UniConsoleSample : MonoBehaviour, UniConsole.IObserver
 		// Default item of String type output is a Label.
 		m_Output = console.GetOutput("Sample Output", "Initial message");
 
-		m_Input.Subscribe(_ => m_Output.Send($"Count : {m_ClickCount++}"));
+		m_Input.Read(_ => m_Output.Write($"Count : {m_ClickCount++}"));
 	}
 
 	void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole console)
@@ -31,8 +30,8 @@ public class UniConsoleSample : MonoBehaviour, UniConsole.IObserver
 	private int m_ClickCount = 0;
     private int m_UpdateCount = 0;
 
-    private ResultInput<Unit> m_Input;
-    private ResultOutput<string> m_Output;
+    private ConsoleInput<Unit> m_Input;
+    private ConsoleOutput<string> m_Output;
 
 	private void OnEnable()
 	{
@@ -51,7 +50,7 @@ public class UniConsoleSample : MonoBehaviour, UniConsole.IObserver
         if (UniConsole.TryGetInstance(out IUniConsole console))
         {
 			// Default item is bufferd and reused.
-			console.GetOutput("Sample Update Output", "Initial message").Send($"Count : {m_UpdateCount++}");
+			console.GetOutput("Sample Update Output", "Initial message").Write($"Count : {m_UpdateCount++}");
 
 			// Custom item is generated each time when GetOutput method is called.
 			// Don't use in update like this.

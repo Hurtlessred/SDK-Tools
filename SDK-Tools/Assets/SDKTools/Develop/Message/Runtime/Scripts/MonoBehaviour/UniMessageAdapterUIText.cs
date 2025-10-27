@@ -32,14 +32,20 @@ namespace SDKTools.Message
 
 #endif
 
-        public IObserver<TData> RegisterAsReceiver<TData>(string name, TData value)
+		private void MessageToText<TData>(TData data)
+		{
+			m_Text.text = data.ToString();
+		}
+
+        public IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
             DisposableHelper.DisposeAndNull(ref m_MessageStream);
 
-            m_Text.text = value.ToString();
-            m_MessageStream = MessageCache.GetObservable<TData>(name).SubscribeToText(m_Text).AddTo(m_Text);
+			MessageToText(data);
 
-            return MessageCache.GetObserver<TData>(name);
+			m_MessageStream = MessageCache.GetEventReader<TData>(name).Read(MessageToText).AddTo(m_Text);
+
+            return MessageCache.GetEventWriter<TData>(name);
         }
-    }
+	}
 }

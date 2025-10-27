@@ -4,6 +4,11 @@ using System.Collections.Generic;
 
 namespace SDKTools
 {
+	public readonly struct Unit
+	{
+		public static readonly Unit Default = new Unit();
+	}
+
     [Serializable]
     public readonly struct Result<T>
     {

@@ -1,4 +1,3 @@
-using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -12,23 +11,29 @@ namespace SDKTools
         void OnBrake();
     }
 
-    public interface IHasDisposer
+    // IEventBus
+    public interface IEventReader<TData>
     {
-        ICollection<IDisposable> Disposer { get; }
+        public IDisposable Read(Action<TData> action);
     }
 
-    public interface IDisposableEx : IDisposable, IHasDisposer
+    public interface IEventWriter<TData>
     {
-        string Name { get; }
-
-        UniTask OnDispose { get; }
-        CancellationToken CancelOnDisposing { get; }
-
-        bool Disposed { get; }
+        public void Write(TData data);
     }
 
-	// SimpleRegistry
-	public interface ISimpleRegistry<TRegisterable>
+    public interface IEventBus<TData> : IEventReader<TData>, IEventWriter<TData>
+    {
+
+    }
+
+    public interface IEventProperty<TData> : IEventBus<TData>
+    {
+        TData Value { get; }
+    }
+
+    // SimpleRegistry
+    public interface ISimpleRegistry<TRegisterable>
     {
         public bool RequestRegister(TRegisterable registerable);
         public bool RequestUnregister(TRegisterable registerable);
@@ -39,7 +44,7 @@ namespace SDKTools
         public void OnRegistered(TRegistry registry);
         public void OnUnregistered(TRegistry registry);
     }
-
+    
     // ManageableRegistry
     public interface IManageableRegistry
     {

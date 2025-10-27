@@ -13,9 +13,6 @@ namespace SDKTools.Message
             Receiver,
         }
 
-        [Serializable]
-        public class BehaviourTypeReactiveProperty : ReactiveProperty<EBehaviourType> { }
-
         private enum EValueType
         {
             String,
@@ -25,56 +22,36 @@ namespace SDKTools.Message
             Unit,
         }
 
-        [Serializable]
-        private class ValueTypeReactiveProperty : ReactiveProperty<EValueType> { }
-
-#if UNITY_EDITOR
-
-        [UnityEditor.CustomPropertyDrawer(typeof(BehaviourTypeReactiveProperty))]
-        [UnityEditor.CustomPropertyDrawer(typeof(ValueTypeReactiveProperty))]
-        private class ExtendInspectorDisplayDrawer : InspectorDisplayDrawer { }
-
-#endif
 
         #region Inspector
 
         [Header(nameof(UniMessageRegisterer))]
         [SerializeField]
-        private StringReactiveProperty m_MessageNameProperty = new StringReactiveProperty();
+        private string m_MessageName;
 
         [SerializeField]
-        private ValueTypeReactiveProperty m_ValueType = new ValueTypeReactiveProperty();
+        private EValueType m_ValueType = EValueType.Unit;
 
         [SerializeField]
-        private BehaviourTypeReactiveProperty m_BehaviourType = new BehaviourTypeReactiveProperty();
+        private EBehaviourType m_BehaviourType = EBehaviourType.Receiver;
 
         #endregion Inspector
 
         protected virtual void Start()
         {
-            RegisterMessage();
-
-            var list = new List<IObservable<Unit>>();
-
-            list.Add(m_MessageNameProperty.Select(_ => Unit.Default));
-            list.Add(m_ValueType.Select(_ => Unit.Default));
-            list.Add(m_BehaviourType.Select(_ => Unit.Default));
-
-            Observable
-                .Merge(list)
-                .Subscribe(_ => RegisterMessage());
+            RegisterMessage(m_BehaviourType, m_ValueType);
         }
 
-        private void RegisterMessage()
+        private void RegisterMessage(EBehaviourType eBehaviourType, EValueType eValueType)
         {
-            switch (m_BehaviourType.Value)
+            switch (eBehaviourType)
             {
                 case EBehaviourType.Sender:
-                    RegisterAsSender(m_ValueType.Value);
+                    RegisterAsSender(eValueType);
                     break;
 
                 case EBehaviourType.Receiver:
-                    RegisterAsReceiver(m_ValueType.Value);
+                    RegisterAsReceiver(eValueType);
                     break;
             }
         }
@@ -92,23 +69,23 @@ namespace SDKTools.Message
             switch (eValueType)
             {
                 case EValueType.String:
-                    sender.RegisterAsSender(m_MessageNameProperty.Value, string.Empty);
+                    sender.RegisterAsSender(m_MessageName, string.Empty);
                     break;
 
                 case EValueType.Float:
-                    sender.RegisterAsSender(m_MessageNameProperty.Value, 0f);
+                    sender.RegisterAsSender(m_MessageName, 0f);
                     break;
 
                 case EValueType.Int:
-                    sender.RegisterAsSender(m_MessageNameProperty.Value, 0);
+                    sender.RegisterAsSender(m_MessageName, 0);
                     break;
 
                 case EValueType.Bool:
-                    sender.RegisterAsSender(m_MessageNameProperty.Value, false);
+                    sender.RegisterAsSender(m_MessageName, false);
                     break;
 
                 case EValueType.Unit:
-                    sender.RegisterAsSender(m_MessageNameProperty.Value, Unit.Default);
+                    sender.RegisterAsSender(m_MessageName, Unit.Default);
                     break;
             }
         }
@@ -126,23 +103,23 @@ namespace SDKTools.Message
             switch (eValueType)
             {
                 case EValueType.String:
-                    receiver.RegisterAsReceiver(m_MessageNameProperty.Value, string.Empty);
+                    receiver.RegisterAsReceiver(m_MessageName, string.Empty);
                     break;
 
                 case EValueType.Float:
-                    receiver.RegisterAsReceiver(m_MessageNameProperty.Value, 0f);
+                    receiver.RegisterAsReceiver(m_MessageName, 0f);
                     break;
 
                 case EValueType.Int:
-                    receiver.RegisterAsReceiver(m_MessageNameProperty.Value, 0);
+                    receiver.RegisterAsReceiver(m_MessageName, 0);
                     break;
 
                 case EValueType.Bool:
-                    receiver.RegisterAsReceiver(m_MessageNameProperty.Value, false);
+                    receiver.RegisterAsReceiver(m_MessageName, false);
                     break;
 
                 case EValueType.Unit:
-                    receiver.RegisterAsReceiver(m_MessageNameProperty.Value, Unit.Default);
+                    receiver.RegisterAsReceiver(m_MessageName, Unit.Default);
                     break;
             }
         }

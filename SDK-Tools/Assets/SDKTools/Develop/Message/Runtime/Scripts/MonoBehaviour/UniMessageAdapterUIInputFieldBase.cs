@@ -8,10 +8,10 @@ namespace SDKTools.Message
 {
     public abstract class UniMessageAdapterUIInputFieldBase : UIBehaviour, IUniMessageIO
     {
-        public abstract (IObservable<TData>, IObserver<TData>) RegisterAsIO<TData>(string name, TData value);
+        public abstract IEventReader<TData> RegisterAsSender<TData>(string name, TData value);
 
-        public abstract IObserver<TData> RegisterAsReceiver<TData>(string name, TData value);
+        public abstract IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData value);
 
-        public abstract IObservable<TData> RegisterAsSender<TData>(string name, TData value);
+        public abstract (IEventReader<TData>, IEventWriter<TData>) RegisterAsIO<TData>(string name, TData value);
     }
 }

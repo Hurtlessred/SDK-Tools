@@ -1,24 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using UniRx;
+
 
 namespace SDKTools
 {
     public class DisposableHandler
     {
-        private string m_Name;
-        private CompositeDisposable m_Streams;
-
+        private CompositeDisposable m_Disposables;
         private CancellationTokenSource m_Source;
 
         public ICollection<IDisposable> Disposer
         {
             get
             {
-                if (m_Streams == null) { throw new InvalidOperationException($"DisposableHandler dosen't reset"); }
+                if (m_Disposables == null) { throw new InvalidOperationException($"{nameof(DisposableHandler)} dosen't reset"); }
 
-                return m_Streams;
+                return m_Disposables;
             }
         }
 
@@ -26,36 +24,26 @@ namespace SDKTools
         {
             get
             {
-                if (m_Source == null) { throw new InvalidOperationException($"DisposableHandler dosen't reset"); }
+                if (m_Source == null) { throw new InvalidOperationException($"{nameof(DisposableHandler)} dosen't reset"); }
 
                 return m_Source.Token;
             }
-        }
-
-        public DisposableHandler(string name = "")
-        {
-            m_Name = name;
         }
 
         public void Reset()
         {
             DisposeAll();
 
-            m_Streams = new CompositeDisposable();
+            m_Disposables = new CompositeDisposable();
             m_Source = new CancellationTokenSource();
         }
 
         public void DisposeAll()
         {
-            if (!string.IsNullOrEmpty(m_Name))
+            if (m_Disposables != null)
             {
-                UnityEngine.Debug.Log($"DisposableHandler.DisposeAll : {m_Name}");
-            }
-
-            if (m_Streams != null)
-            {
-                m_Streams.Dispose();
-                m_Streams = null;
+                m_Disposables.Dispose();
+                m_Disposables = null;
             }
 
             if (m_Source != null)

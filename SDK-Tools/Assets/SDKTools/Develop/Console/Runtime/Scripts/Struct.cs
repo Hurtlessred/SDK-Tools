@@ -4,65 +4,65 @@ using UnityEngine;
 
 namespace SDKTools.Develop
 {
-    public struct ResultInput<TData> : IObservable<TData>
+    public struct ConsoleInput<TData> : IEventReader<TData>
     {
-        private IObservable<TData> m_Observable;
+        private IEventReader<TData> m_EventReader;
+     
+		public IUniConsoleItem Item { get; }
 
-        public IUniConsoleItem Item { get; }
-
-        public ResultInput(IUniConsoleItem item, IObservable<TData> observable)
+        public ConsoleInput(IUniConsoleItem item, IEventReader<TData> reader)
         {
-            m_Observable = observable;
             Item = item;
+			m_EventReader = reader;
         }
 
-        public IDisposable Subscribe(IObserver<TData> observer)
+        public IDisposable Read(Action<TData> action)
         {
-            return m_Observable.Subscribe(observer);
+            return m_EventReader.Read(action);
         }
     }
 
-    public struct ResultOutput<TData>
-    {
-        private IObserver<TData> m_Observer;
+    public struct ConsoleOutput<TData> : IEventWriter<TData>
+	{
+        private IEventWriter<TData> m_EventWriter;
 
         public IUniConsoleItem Item { get; }
 
-        public ResultOutput(IUniConsoleItem item, IObserver<TData> observer)
+        public ConsoleOutput(IUniConsoleItem item, IEventWriter<TData> writer)
         {
-            m_Observer = observer;
+			m_EventWriter = writer;
             Item = item;
         }
 
-        public void Send(TData data)
+        public void Write(TData data)
         {
-            m_Observer.OnNext(data);
+			m_EventWriter.Write(data);
         }
     }
 
-    public struct ResultIO<TData> : IObservable<TData>
+    public struct ConsoleIO<TData> : IEventBus<TData>
     {
-        public IUniConsoleItem Item { get; }
+		private IEventReader<TData> m_EventReader;
+		private IEventWriter<TData> m_EventWriter;
 
-        private IObservable<TData> m_Observable;
-        private IObserver<TData> m_Observer;
+		public IUniConsoleItem Item { get; }
 
-        public ResultIO(IUniConsoleItem item, IObservable<TData> observable, IObserver<TData> observer)
+        public ConsoleIO(IUniConsoleItem item, IEventReader<TData> reader, IEventWriter<TData> writer)
         {
             Item = item;
 
-            m_Observable = observable;
-            m_Observer = observer;
+			m_EventReader = reader;
+			m_EventWriter = writer;
         }
 
-        public IDisposable Subscribe(IObserver<TData> observer)
-        {
-            return m_Observable.Subscribe(observer);
-        }
+		public IDisposable Read(Action<TData> action)
+		{
+			return m_EventReader.Read(action);
+		}
 
-        public void Send(TData data)
-        {
-            m_Observer.OnNext(data);
-        }
-    }
+		public void Write(TData data)
+		{
+			m_EventWriter.Write(data);
+		}
+	}
 }

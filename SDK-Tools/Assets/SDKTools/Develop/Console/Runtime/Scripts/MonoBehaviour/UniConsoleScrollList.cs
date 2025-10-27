@@ -1,8 +1,6 @@
-using Cysharp.Threading.Tasks;
 using System;
+using System.Collections.Generic;
 using System.Collections.Concurrent;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using SDKTools.Message;
 
@@ -40,6 +38,39 @@ namespace SDKTools.Develop
 
         private ConcurrentDictionary<string, IUniConsoleItem> m_DefaultItems = new ConcurrentDictionary<string, IUniConsoleItem>();
 
+		public bool RequestRegister(string name, IUniConsoleItem item)
+		{
+			if (m_DefaultItems.ContainsKey(name)) { return false; }
+
+			if (m_DefaultItems.TryAdd(name, item))
+			{
+				item.OnRegistered(name, this);
+				return true;
+			}
+			else
+			{
+				Debug.LogWarning($"Fail to add item to {nameof(m_DefaultItems)}", this);
+				return false;
+			}
+		}
+
+		public bool RequestUnregister(string name, IUniConsoleItem item)
+		{
+			if (!m_DefaultItems.ContainsKey(name)) { return false; }
+
+			if (m_DefaultItems[name] != item) { return false; }
+
+			if (m_DefaultItems.TryRemove(name, out var removed))
+			{
+				removed.OnUnregistered(name, this);
+				return true;
+			}
+			else
+			{
+				return false;
+			}
+		}
+
 		private void OnEnable()
         {
 			StaticHolder<IUniConsole>.TrySetInstance(this);
@@ -50,35 +81,13 @@ namespace SDKTools.Develop
 			StaticHolder<IUniConsole>.TryRemoveInstance(this);
 		}
 
-		private void AddDefaultItem(string name, IUniConsoleItem item)
-        {
-            if (!m_DefaultItems.ContainsKey(name))
-            {
-                if (m_DefaultItems.TryAdd(name, item))
-                {
-                    item.OnDisposing.ToObservable().Subscribe(_ => RemoveDefaultItem(name));
-                }
-                else
-                {
-                    Debug.LogWarning($"Fail to add item to {nameof(m_DefaultItems)}", this);
-                }
-            }
-        }
-
-        private void RemoveDefaultItem(string name)
-        {
-            // UnityEngine.Debug.LogWarning("UniConsoleScrollList.RemoveDefaultItem", this);
-
-            m_DefaultItems.TryRemove(name, out var removed);
-        }
-
         // Output
-        public ResultOutput<TData> GetOutput<TData>(string name, TData value)
+        public ConsoleOutput<TData> GetOutput<TData>(string name, TData value)
         {
             return RegisterOutputDefault(name, value);
         }
 
-        public ResultOutput<TData> GetOutput<TData>(string name, TData value, ICustom custom)
+        public ConsoleOutput<TData> GetOutput<TData>(string name, TData value, ICustom custom)
         {
             switch (custom)
             {
@@ -97,21 +106,14 @@ namespace SDKTools.Develop
             }
         }
 
-        private ResultOutput<TData> RegisterOutputDefault<TData>(string name, TData value)
+        private ConsoleOutput<TData> RegisterOutputDefault<TData>(string name, TData value)
         {
             if (m_DefaultItems.TryGetValue(name, out var output))
-            {
-                if (output.Disposed)
-                {
-                    m_DefaultItems.TryRemove(name, out var _);
-                }
-                else
-                {
-                    return new ResultOutput<TData>(output, GetObserver<TData>(name));
-                }
+            { 
+                return new ConsoleOutput<TData>(output, GetEventWriter<TData>(name));
             }
 
-            ResultOutput<TData> result;
+            ConsoleOutput<TData> result;
 
             switch(value)
             {
@@ -124,45 +126,45 @@ namespace SDKTools.Develop
                     break;
             }
 
-            AddDefaultItem(name, result.Item);
+			RequestRegister(name, result.Item);
 
             return result;
         }
 
-        private ResultOutput<TData> RegisterOutputText<TData>(string name, TData value, UniConsoleCustoms.IText custom)
+        private ConsoleOutput<TData> RegisterOutputText<TData>(string name, TData value, UniConsoleCustoms.IText custom)
         {
             var item = Instantiate(m_Text, m_ContentTarget);
 
             var observer = item.InitializeAsOutput(name, value, custom);
 
-            return new ResultOutput<TData>(item, observer);
+            return new ConsoleOutput<TData>(item, observer);
         }
 
-        private ResultOutput<TData> RegisterOutputSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
+        private ConsoleOutput<TData> RegisterOutputSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             var item = Instantiate(m_Slider, m_ContentTarget);
 
             var observer = item.InitializeAsOutput(name, value, custom);
 
-            return new ResultOutput<TData>(item, observer);
+            return new ConsoleOutput<TData>(item, observer);
         }
 
-        private ResultOutput<TData> RegisterOutputUIGraph<TData>(string name, TData value, UniConsoleCustoms.IUIGraph custom)
+        private ConsoleOutput<TData> RegisterOutputUIGraph<TData>(string name, TData value, UniConsoleCustoms.IUIGraph custom)
         {
             var item = Instantiate(m_UIGraph, m_ContentTarget);
 
             var observer = item.InitializeAsOutput(name, value, custom);
 
-            return new ResultOutput<TData>(item, observer);
+            return new ConsoleOutput<TData>(item, observer);
         }
 
         // Input
-        public ResultInput<TData> GetInput<TData>(string name, TData value)
+        public ConsoleInput<TData> GetInput<TData>(string name, TData value)
         {
             return RegisterInputDefault(name, value);
         }
 
-        public ResultInput<TData> GetInput<TData>(string name, TData value, ICustom custom)
+        public ConsoleInput<TData> GetInput<TData>(string name, TData value, ICustom custom)
         {
             switch (custom)
             {
@@ -184,21 +186,14 @@ namespace SDKTools.Develop
             }
         }
 
-        private ResultInput<TData> RegisterInputDefault<TData>(string name, TData value)
+        private ConsoleInput<TData> RegisterInputDefault<TData>(string name, TData value)
         {
             if (m_DefaultItems.TryGetValue(name, out var input))
             {
-                if (input.Disposed)
-                {
-                    m_DefaultItems.TryRemove(name, out var _);
-                }
-                else
-                {
-                    return new ResultInput<TData>(input, GetObservable<TData>(name));
-                }
+                return new ConsoleInput<TData>(input, GetEventReader<TData>(name));
             }
 
-            ResultInput<TData> result;
+            ConsoleInput<TData> result;
 
             // [Todo] Correspond to more data type variation
             switch(value)
@@ -216,54 +211,54 @@ namespace SDKTools.Develop
                     break;
             }
 
-            AddDefaultItem(name, result.Item);
+			RequestRegister(name, result.Item);
 
             return result;
         }
 
-        private ResultInput<TData> RegisterInputInputField<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
+        private ConsoleInput<TData> RegisterInputInputField<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             var item = Instantiate(m_InputField, m_ContentTarget);
 
             var observable = item.InitializeAsInput(name, value, custom);
 
-            return new ResultInput<TData>(item, observable);
+            return new ConsoleInput<TData>(item, observable);
         }
 
-        private ResultInput<TData> RegisterInputButton<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
+        private ConsoleInput<TData> RegisterInputButton<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             var item = Instantiate(m_Button, m_ContentTarget);
 
             var observable = item.InitializeAsInput(name, value, custom);
 
-            return new ResultInput<TData>(item, observable);
+            return new ConsoleInput<TData>(item, observable);
         }
 
-        private ResultInput<TData> RegisterInputSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
+        private ConsoleInput<TData> RegisterInputSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             var item = Instantiate(m_Slider, m_ContentTarget);
 
             var observable = item.InitializeAsInput(name, value, custom);
 
-            return new ResultInput<TData>(item, observable);
+            return new ConsoleInput<TData>(item, observable);
         }
 
-        private ResultInput<TData> RegisterInputColorSlider<TData>(string name, TData value, UniConsoleCustoms.IColorSlider custom)
+        private ConsoleInput<TData> RegisterInputColorSlider<TData>(string name, TData value, UniConsoleCustoms.IColorSlider custom)
         {
             var item = Instantiate(m_ColorSlider, m_ContentTarget);
 
             var observable = item.InitializeAsInput(name, value, custom);
 
-            return new ResultInput<TData>(item, observable);
+            return new ConsoleInput<TData>(item, observable);
         }
 
         // IO
-        public ResultIO<TData> GetIO<TData>(string name, TData value)
+        public ConsoleIO<TData> GetIO<TData>(string name, TData value)
         {
             return RegisterIODefault(name, value);
         }
 
-        public ResultIO<TData> GetIO<TData>(string name, TData value, ICustom custom)
+        public ConsoleIO<TData> GetIO<TData>(string name, TData value, ICustom custom)
         {
             switch (custom)
             {
@@ -282,21 +277,14 @@ namespace SDKTools.Develop
             }
         }
 
-        private ResultIO<TData> RegisterIODefault<TData>(string name, TData value)
+        private ConsoleIO<TData> RegisterIODefault<TData>(string name, TData value)
         {
             if (m_DefaultItems.TryGetValue(name, out var item))
             {
-                if (item.Disposed)
-                {
-                    m_DefaultItems.TryRemove(name, out var _);
-                }
-                else
-                {
-                    return new ResultIO<TData>(item, GetObservable<TData>(name), GetObserver<TData>(name));
-                }
+                return new ConsoleIO<TData>(item, GetEventReader<TData>(name), GetEventWriter<TData>(name));
             }
 
-            ResultIO<TData> result;
+            ConsoleIO<TData> result;
 
             // [Todo] Correspond to more data type variation
             switch (value)
@@ -314,51 +302,51 @@ namespace SDKTools.Develop
                     break;
             }
 
-            AddDefaultItem(name, result.Item);
+			RequestRegister(name, result.Item);
 
             return result;
         }
 
-        private ResultIO<TData> RegisterIOInputField<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
+        private ConsoleIO<TData> RegisterIOInputField<TData>(string name, TData value, UniConsoleCustoms.IInputField custom)
         {
             var item = Instantiate(m_InputField, m_ContentTarget);
 
             var (observable, observer) = item.InitializeAsIO(name, value, custom);
 
-            return new ResultIO<TData>(item, observable, observer);
+            return new ConsoleIO<TData>(item, observable, observer);
         }
 
-        private ResultIO<TData> RegisterIOSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
+        private ConsoleIO<TData> RegisterIOSlider<TData>(string name, TData value, UniConsoleCustoms.ISlider custom)
         {
             var item = Instantiate(m_Slider, m_ContentTarget);
 
             var (observable, observer) = item.InitializeAsIO(name, value, custom);
 
-            return new ResultIO<TData>(item, observable, observer);
+            return new ConsoleIO<TData>(item, observable, observer);
         }
 
-        private ResultIO<TData> RegisterIOButton<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
+        private ConsoleIO<TData> RegisterIOButton<TData>(string name, TData value, UniConsoleCustoms.IButton custom)
         {
             var item = Instantiate(m_Button, m_ContentTarget);
 
             var (observable, observer) = item.InitializeAsIO(name, value, custom);
 
-            return new ResultIO<TData>(item, observable, observer);
+            return new ConsoleIO<TData>(item, observable, observer);
         }
 
-        public IObservable<TData> GetObservable<TData>(string name)
+        public IEventReader<TData> GetEventReader<TData>(string name)
         {
-            return MessageCache.GetObservable<TData>(name);
+            return MessageCache.GetEventReader<TData>(name);
         }
 
-        public IObserver<TData> GetObserver<TData>(string name)
+        public IEventWriter<TData> GetEventWriter<TData>(string name)
         {
-            return MessageCache.GetObserver<TData>(name);
+            return MessageCache.GetEventWriter<TData>(name);
         }
 
         public void SendMessage<TData>(string name, TData value)
         {
             MessageCache.SendMessage(name, value);
         }
-    }
+	}
 }
