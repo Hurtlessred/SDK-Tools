@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
@@ -48,14 +46,21 @@ namespace SDKTools.Popup
         {
             Initialize();
 
-            base.OnPopupOpening
-                .Where(_ => m_EnableTextUpdate)
-                .Subscribe(x => x.Text = m_Text)
-                .AddTo(this);
+            base.OnPopupOpening += HandlePopupOpening;
+        }
+
+        private void HandlePopupOpening(IUniPopupTextItem item)
+        {
+            if (m_EnableTextUpdate)
+            {
+                item.Text = m_Text;
+            }
         }
 
         private void OnDisable()
         {
+            base.OnPopupOpening -= HandlePopupOpening;
+
             Terminate();
         }
     }

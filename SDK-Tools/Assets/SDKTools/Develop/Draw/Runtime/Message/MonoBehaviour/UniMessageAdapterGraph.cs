@@ -1,5 +1,4 @@
 using System;
-using UniRx;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using SDKTools.Draw;
@@ -46,27 +45,27 @@ namespace SDKTools.Message
             {
                 case float v:
                     m_Graph.AddValue(v);
-                    MessageCache.GetEventReader<float>(name).Read(x => m_Graph.AddValue(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<float>(name).Read(x => m_Graph.AddValue(x)));
                     break;
 
                 case int v:
                     m_Graph.AddValue(v);
-                    MessageCache.GetEventReader<int>(name).Read(x => m_Graph.AddValue(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<int>(name).Read(x => m_Graph.AddValue(x)));
                     break;
 
                 case bool v:
                     ImportBool(v);
-                    MessageCache.GetEventReader<bool>(name).Read(x => ImportBool(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<bool>(name).Read(x => ImportBool(x)));
                     break;
 
                 case string v:
                     ImportString(v);
-                    MessageCache.GetEventReader<string>(name).Read(x => ImportString(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<string>(name).Read(x => ImportString(x)));
                     break;
 
                 default:
                     ImportDefault(value);
-                    MessageCache.GetEventReader<TData>(name).Read(x => ImportDefault(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<TData>(name).Read(x => ImportDefault(x)));
                     break;
             }
 

@@ -1,5 +1,4 @@
 using System;
-using UniRx;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -24,16 +23,12 @@ namespace SDKTools
 
             if (_ButtonSwitch != null)
             {
-                _ButtonSwitch.OnClickAsObservable()
-                    .Subscribe(_ => SwitchEnable())
-                    .AddTo(this);
+                _ButtonSwitch.onClick.AddListener(() => SwitchEnable());
             }
 
             if (_ButtonClose != null)
             {
-                _ButtonClose.OnClickAsObservable()
-                    .Subscribe(_ => SetEnable(false))
-                    .AddTo(this);
+                _ButtonClose.onClick.AddListener(() => SetEnable(false));
             }
         }
     }

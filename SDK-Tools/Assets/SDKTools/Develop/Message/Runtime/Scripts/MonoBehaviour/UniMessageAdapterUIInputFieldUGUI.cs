@@ -1,6 +1,6 @@
 using System;
-using UniRx;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
@@ -41,7 +41,7 @@ namespace SDKTools.Message
 
         private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
-            Action<string> send;
+            UnityAction<string> send;
 
             switch (data)
             {
@@ -98,7 +98,7 @@ namespace SDKTools.Message
                     m_InputField.text = u.ToString();
                     send = x =>
                     {
-                        MessageCache.SendMessage(name, Unit.Default);
+                        MessageCache.SendMessage(name, SDKTools.Unit.Default);
                     };
                     break;
 
@@ -106,7 +106,7 @@ namespace SDKTools.Message
                     throw new InvalidCastException($"Cast was failed! string to {typeof(TData).Name}");
             }
 
-            m_InputField.OnValueChangedAsObservable().Subscribe(send).AddTo(m_Handler.Disposer);
+            m_InputField.onValueChanged.AddListener(send);
 
             return MessageCache.GetEventReader<TData>(name);
         }
@@ -117,12 +117,12 @@ namespace SDKTools.Message
             {
                 case string v:
                     m_InputField.text = v;
-                    MessageCache.GetEventReader<string>(name).Read(x => m_InputField.text = x).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<string>(name).Read(x => m_InputField.text = x));
                     break;
 
                 default:
                     m_InputField.text = data.ToString();
-                    MessageCache.GetEventReader<TData>(name).Read(x => m_InputField.text = x.ToString()).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<TData>(name).Read(x => m_InputField.text = x.ToString()));
                     break;
             }
 
@@ -134,6 +134,7 @@ namespace SDKTools.Message
             m_InputField.interactable = true;
 
             m_Handler.Reset();
+            m_InputField.onValueChanged.RemoveAllListeners();
 
             return RegisterAsSenderInternal(name, data);
         }
@@ -143,6 +144,7 @@ namespace SDKTools.Message
             m_InputField.interactable = false;
 
             m_Handler.Reset();
+            m_InputField.onValueChanged.RemoveAllListeners();
 
             return RegisterAsReceiverInternal(name, data);
         }
@@ -152,6 +154,7 @@ namespace SDKTools.Message
             m_InputField.interactable = true;
 
             m_Handler.Reset();
+            m_InputField.onValueChanged.RemoveAllListeners();
 
             return (RegisterAsSenderInternal(name, data), RegisterAsReceiverInternal(name, data));
         }

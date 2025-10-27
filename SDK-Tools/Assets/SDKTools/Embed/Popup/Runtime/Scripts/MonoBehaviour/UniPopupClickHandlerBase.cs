@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -29,51 +27,67 @@ namespace SDKTools.Popup
 
         #endregion
 
-        private readonly Subject<TPopup> m_PopupOpening = new Subject<TPopup>();
-        public IObservable<TPopup> OnPopupOpening => m_PopupOpening;
+        public event Action<TPopup> OnPopupOpening;
 
         private readonly DisposableHandler m_Handler = new DisposableHandler();
+        private EventTrigger m_EventTrigger;
 
         protected void Initialize()
         {
             m_Handler.Reset();
 
-            PanelInput
-                .OnPointerClickAsObservable()
-                .Where(_ => FollowCursor)
-                .Where(x => x.button == ButtonType)
-                .Subscribe(x => UniPopupItem.Open(this, x.position))
-                .AddTo(m_Handler.Disposer);
+            // Setup EventTrigger
+            m_EventTrigger = PanelInput.GetComponent<EventTrigger>();
+            if (m_EventTrigger == null)
+            {
+                m_EventTrigger = PanelInput.gameObject.AddComponent<EventTrigger>();
+            }
 
-            PanelInput
-                .OnPointerClickAsObservable()
-                .Where(_ => !FollowCursor)
-                .Where(x => x.button == ButtonType)
-                .Subscribe(x => UniPopupItem.Open(this))
-                .AddTo(m_Handler.Disposer);
-
-            PanelInput
-                .OnPointerClickAsObservable()
-                .Where(x => x.button != ButtonType)
-                .Subscribe(_ => UniPopupItem.Close())
-                .AddTo(m_Handler.Disposer);
-
-#if UNITY_INPUT_SYSTEM
-
-
-#else
-            // Hack
-            this.UpdateAsObservable()
-                .Where(_ => CloseWhenClickOnOutside)
-                .Where(_ => Input.GetMouseButtonDown((int)ButtonType))
-                .Subscribe(_ => CheckClickOnOutside())
-                .AddTo(m_Handler.Disposer);
-#endif
+            // Add PointerClick event
+            var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            entry.callback.AddListener((data) => HandlePointerClick((PointerEventData)data));
+            m_EventTrigger.triggers.Add(entry);
         }
 
         protected void Terminate()
         {
+            if (m_EventTrigger != null)
+            {
+                UnityEngine.Object.Destroy(m_EventTrigger);
+                m_EventTrigger = null;
+            }
+
             m_Handler.DisposeAll();
+        }
+
+        private void HandlePointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == ButtonType)
+            {
+                if (FollowCursor)
+                {
+                    UniPopupItem.Open(this, eventData.position);
+                }
+                else
+                {
+                    UniPopupItem.Open(this);
+                }
+            }
+            else
+            {
+                UniPopupItem.Close();
+            }
+        }
+
+        private void Update()
+        {
+#if !UNITY_INPUT_SYSTEM
+            // Hack
+            if (CloseWhenClickOnOutside && Input.GetMouseButtonDown((int)ButtonType))
+            {
+                CheckClickOnOutside();
+            }
+#endif
         }
 
         private void CheckClickOnOutside()

@@ -8,6 +8,7 @@ namespace SDKTools.Draw
         {
             UniDraw.RenderLine(transform);
             UniDraw.RenderOneStroke(transform);
+            UniDraw.Clear();
         }
     }
 }

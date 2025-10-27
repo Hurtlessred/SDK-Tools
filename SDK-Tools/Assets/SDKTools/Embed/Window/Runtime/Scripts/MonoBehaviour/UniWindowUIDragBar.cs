@@ -1,5 +1,3 @@
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -27,28 +25,72 @@ namespace SDKTools.Window
         {
             base.Awake();
 
-            m_DragBar
-                .OnInitializePotentialDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnInitializePotentialDrag);
+            // Add EventTrigger for drag events
+            var eventTrigger = m_DragBar.gameObject.GetComponent<EventTrigger>();
+            if (eventTrigger == null)
+            {
+                eventTrigger = m_DragBar.gameObject.AddComponent<EventTrigger>();
+            }
+
+            // OnInitializePotentialDrag
+            var initializeDragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.InitializePotentialDrag
+            };
+            initializeDragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnInitializePotentialDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(initializeDragEntry);
 
             /*
-            m_DragBar
-                .OnBeginDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnBiginDrag);
-                */
+            // OnBeginDrag
+            var beginDragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.BeginDrag
+            };
+            beginDragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnBiginDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(beginDragEntry);
+            */
 
-            m_DragBar
-                .OnDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnDrag);
+            // OnDrag
+            var dragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.Drag
+            };
+            dragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(dragEntry);
+
             /*
-            m_DragBar
-                .OnEndDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnEndDrag);
-                */
+            // OnEndDrag
+            var endDragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.EndDrag
+            };
+            endDragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnEndDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(endDragEntry);
+            */
         }
 
         private Vector3 ConvertCursorPosition(Vector2 screen)

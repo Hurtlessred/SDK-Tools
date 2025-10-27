@@ -1,5 +1,4 @@
 using System;
-using UniRx;
 using Unity.Plastic.Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -52,7 +51,7 @@ namespace SDKTools.Message
 
         private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
-            m_Button.OnClickAsObservable().Subscribe(x => MessageCache.SendMessage(name, data)).AddTo(m_Handler.Disposer);
+            m_Button.onClick.AddListener(() => MessageCache.SendMessage(name, data));
 
             return MessageCache.GetEventReader<TData>(name);
         }
@@ -61,7 +60,7 @@ namespace SDKTools.Message
         {
 			MessageToText(data);
 
-			MessageCache.GetEventReader<TData>(name).Read(MessageToText).AddTo(m_Handler.Disposer);
+			m_Handler.Disposer.Add(MessageCache.GetEventReader<TData>(name).Read(MessageToText));
 
             return MessageCache.GetEventWriter<TData>(name);
         }
@@ -71,6 +70,7 @@ namespace SDKTools.Message
             m_Button.interactable = true;
 
             m_Handler.Reset();
+            m_Button.onClick.RemoveAllListeners();
 
             return RegisterAsSenderInternal(name, data);
         }
@@ -80,6 +80,7 @@ namespace SDKTools.Message
             m_Button.interactable = false;
 
             m_Handler.Reset();
+            m_Button.onClick.RemoveAllListeners();
 
             return RegisterAsReceiverInternal(name, data);
         }
@@ -87,8 +88,9 @@ namespace SDKTools.Message
         public (IEventReader<TData>, IEventWriter<TData>) RegisterAsIO<TData>(string name, TData value)
         {
             m_Button.interactable = true;
-            
+
             m_Handler.Reset();
+            m_Button.onClick.RemoveAllListeners();
 
             return (RegisterAsSenderInternal(name, value), RegisterAsReceiverInternal(name, value));
         }

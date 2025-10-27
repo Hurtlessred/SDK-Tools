@@ -1,4 +1,3 @@
-using UniRx;
 using UnityEngine;
 
 namespace SDKTools.Draw
@@ -8,7 +7,17 @@ namespace SDKTools.Draw
         #region Inspector
 
         [SerializeField]
-        private IntReactiveProperty m_CountFrame = new IntReactiveProperty(90);
+        private int m_CountFrame = 90;
+
+        public int CountFrame
+        {
+            get => m_CountFrame;
+            set
+            {
+                m_CountFrame = value;
+                Positions.MaxItemCount = value;
+            }
+        }
 
         [SerializeField]
         private Color m_Color = Color.white;
@@ -19,7 +28,7 @@ namespace SDKTools.Draw
 
         private void Start()
         {
-             m_CountFrame.Subscribe(x => Positions.MaxItemCount = x);
+            Positions.MaxItemCount = CountFrame;
         }
 
         private void Update()

@@ -2,8 +2,6 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -19,72 +17,91 @@ namespace SDKTools
 
         private List<GameObject> m_IgnoreObjects;
 
-        private ReactiveProperty<bool> m_Hovered = new ReactiveProperty<bool>();
-        public bool Hovered => m_Hovered.Value;
+        private bool m_Hovered;
+        public bool Hovered => m_Hovered;
 
-        public IObservable<bool> OnHoverStart => m_Hovered.SkipLatestValueOnSubscribe().Where(x => x == true);
-        public IObservable<bool> OnHoverEnd => m_Hovered.SkipLatestValueOnSubscribe().Where(x => x == false);
+        public event Action OnHoverStart;
+        public event Action OnHoverEnd;
 
-        private ReactiveProperty<bool> m_HoverInRect = new ReactiveProperty<bool>();
-        public bool HoverInRect => m_HoverInRect.Value;
+        private bool m_HoverInRect;
+        public bool HoverInRect => m_HoverInRect;
 
-        public IObservable<bool> OnHoverInRectEnter => m_HoverInRect.SkipLatestValueOnSubscribe().Where(x => x == true);
-        public IObservable<bool> OnHoverInRectExit => m_HoverInRect.SkipLatestValueOnSubscribe().Where(x => x == false);
+        public event Action OnHoverInRectEnter;
+        public event Action OnHoverInRectExit;
 
-        private ReactiveProperty<Vector2> m_PointerLocalPosition = new ReactiveProperty<Vector2>();
-        public Vector2 PointerLocalPosition => m_PointerLocalPosition.Value;
-        public IObservable<Vector2> OnPointerMoved => m_PointerLocalPosition.SkipLatestValueOnSubscribe();
+        private Vector2 m_PointerLocalPosition;
+        public Vector2 PointerLocalPosition => m_PointerLocalPosition;
+        public event Action<Vector2> OnPointerMoved;
 
-        public IObservable<PointerEventData> OnPointerDown => m_PanelInput.OnPointerDownAsObservable();
-        public IObservable<PointerEventData> OnPointerUp => m_PanelInput.OnPointerUpAsObservable();
+        public event Action<PointerEventData> OnPointerDown;
+        public event Action<PointerEventData> OnPointerUp;
 
         private Stopwatch m_Stopwatch = new Stopwatch();
         public TimeSpan HoverElapsed => m_Stopwatch.Elapsed;
 
         public bool HandleEnabled { get; set; } = true;
 
-        private CompositeDisposableHandler<object> m_Handler = new CompositeDisposableHandler<object>();
+        private EventTrigger m_EventTrigger;
+        private UpdateMonitor m_UpdateMonitor;
 
         public UIHoverHandlerRaycast(Graphic input, List<GameObject> ignore = null)
         {
-            var disposer = m_Handler.Reset(this);
-
             m_PanelInput = input;
+            m_PanelInputCanvas = m_PanelInput.canvas;
+            m_RectTransform = m_PanelInput.transform as RectTransform;
 
-            m_PanelInputCanvas = input.canvas;
-            m_RectTransform = input.transform as RectTransform;
+            m_IgnoreObjects = ignore ?? new List<GameObject>();
 
-            if (ignore == null)
+            // Setup EventTrigger
+            m_EventTrigger = m_PanelInput.GetComponent<EventTrigger>();
+            if (m_EventTrigger == null)
             {
-                m_IgnoreObjects = new List<GameObject>();
+                m_EventTrigger = m_PanelInput.gameObject.AddComponent<EventTrigger>();
             }
-            else
+
+            AddEventTrigger(EventTriggerType.PointerDown, data => OnPointerDown?.Invoke(data));
+            AddEventTrigger(EventTriggerType.PointerUp, data => OnPointerUp?.Invoke(data));
+
+            // Setup Update monitoring
+            m_UpdateMonitor = m_PanelInput.GetComponent<UpdateMonitor>();
+            if (m_UpdateMonitor == null)
             {
-                m_IgnoreObjects = ignore;
+                m_UpdateMonitor = m_PanelInput.gameObject.AddComponent<UpdateMonitor>();
             }
+            m_UpdateMonitor.OnUpdate += HandleUpdate;
 
-            m_PanelInput
-                .UpdateAsObservable()
-                .Where(_ => m_PanelInputCanvas.enabled && HandleEnabled)
-                .Subscribe(_ => Raycast())
-                .AddTo(disposer);
+            // Setup event handlers
+            OnHoverStart += () => m_Stopwatch.Start();
+            OnHoverEnd += () => m_Stopwatch.Reset();
+            OnPointerMoved += _ => m_Stopwatch.Restart();
+        }
 
-            OnHoverStart
-                //.Do(_ => UnityEngine.Debug.Log("OnHoverStart"))
-                .Subscribe(_ => m_Stopwatch.Start()).AddTo(disposer);
+        private void AddEventTrigger(EventTriggerType type, Action<PointerEventData> callback)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener((data) => callback((PointerEventData)data));
+            m_EventTrigger.triggers.Add(entry);
+        }
 
-            OnHoverEnd
-                //.Do(_ => UnityEngine.Debug.Log("OnHoverEnd"))
-                .Subscribe(_ => m_Stopwatch.Reset()).AddTo(disposer);
-
-            OnPointerMoved
-                //.Do(_ => UnityEngine.Debug.Log("OnPointerMoved"))
-                .Subscribe(_ => m_Stopwatch.Restart()).AddTo(disposer);
+        private void HandleUpdate()
+        {
+            if (m_PanelInputCanvas.enabled && HandleEnabled)
+            {
+                Raycast();
+            }
         }
 
         public void Dispose()
         {
-            m_Handler.DisposeAll();
+            if (m_UpdateMonitor != null)
+            {
+                m_UpdateMonitor.OnUpdate -= HandleUpdate;
+            }
+
+            if (m_EventTrigger != null)
+            {
+                UnityEngine.Object.Destroy(m_EventTrigger);
+            }
         }
 
         private List<RaycastResult> m_ResultBuffer = new List<RaycastResult>(5);
@@ -98,8 +115,8 @@ namespace SDKTools
 
 			if (!system.CheckCursolPositionIsInside())
             {
-                m_Hovered.Value = false;
-                m_HoverInRect.Value = false;
+                SetHovered(false);
+                SetHoverInRect(false);
                 return;
             }
 
@@ -117,70 +134,97 @@ namespace SDKTools
 
             if (m_ResultBuffer.Count() == 0)
             {
-                m_Hovered.Value = false;
-                m_HoverInRect.Value = false;
+                SetHovered(false);
+                SetHoverInRect(false);
                 return;
             }
 
             var target = m_ResultBuffer[0];
 
-            // It makes allocation
-            /* 
-            var targets = results.Where(x => !m_IgnoreObjects.Contains(x.gameObject));
-
-            if (targets.Count() == 0)
-            {
-                m_Hovered.Value = false;
-                m_HoverInRect.Value = false;
-                return;
-            }
-
-            var target = targets.First();
-            */
-
             if (target.isValid)
             {
                 if (target.gameObject == m_PanelInput.gameObject)
                 {
-                    m_Hovered.Value = true;
+                    SetHovered(true);
                 }
                 else
                 {
-                    m_Hovered.Value = false;
+                    SetHovered(false);
                 }
 
                 if (m_RectTransform == null) { return; }
 
+                Vector2 newPosition;
                 switch (m_PanelInputCanvas.renderMode)
                 {
                     case RenderMode.ScreenSpaceOverlay:
-                        m_PointerLocalPosition.Value = m_RectTransform.InverseTransformPoint(target.screenPosition);
+                        newPosition = m_RectTransform.InverseTransformPoint(target.screenPosition);
                         break;
 
                     case RenderMode.ScreenSpaceCamera:
-                        m_PointerLocalPosition.Value = m_RectTransform.InverseTransformPoint(target.worldPosition);
+                        newPosition = m_RectTransform.InverseTransformPoint(target.worldPosition);
                         break;
 
                     case RenderMode.WorldSpace:
-                        m_PointerLocalPosition.Value = m_RectTransform.InverseTransformPoint(target.worldPosition);
+                        newPosition = m_RectTransform.InverseTransformPoint(target.worldPosition);
                         break;
 
                     default:
                         return;
                 }
+                SetPointerPosition(newPosition);
             }
             else
             {
-                m_Hovered.Value = false;
+                SetHovered(false);
             }
 
-            if (m_RectTransform.rect.Contains(m_PointerLocalPosition.Value))
+            if (m_RectTransform.rect.Contains(m_PointerLocalPosition))
             {
-                m_HoverInRect.Value = true;
+                SetHoverInRect(true);
             }
             else
             {
-                m_HoverInRect.Value = false;
+                SetHoverInRect(false);
+            }
+        }
+
+        private void SetHovered(bool value)
+        {
+            if (m_Hovered == value) return;
+            m_Hovered = value;
+
+            if (value)
+                OnHoverStart?.Invoke();
+            else
+                OnHoverEnd?.Invoke();
+        }
+
+        private void SetHoverInRect(bool value)
+        {
+            if (m_HoverInRect == value) return;
+            m_HoverInRect = value;
+
+            if (value)
+                OnHoverInRectEnter?.Invoke();
+            else
+                OnHoverInRectExit?.Invoke();
+        }
+
+        private void SetPointerPosition(Vector2 value)
+        {
+            if (m_PointerLocalPosition == value) return;
+            m_PointerLocalPosition = value;
+            OnPointerMoved?.Invoke(value);
+        }
+
+        private class UpdateMonitor : MonoBehaviour
+        {
+            public event Action OnUpdate;
+
+            private void Update()
+            {
+                OnUpdate?.Invoke();
             }
         }
     }

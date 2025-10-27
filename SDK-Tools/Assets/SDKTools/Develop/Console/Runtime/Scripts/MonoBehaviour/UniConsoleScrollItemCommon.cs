@@ -1,5 +1,4 @@
 using System;
-using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,7 +21,7 @@ namespace SDKTools.Develop
         {
             m_MessageNameText.text = name;
 
-            m_DeleteButton.OnClickAsObservable().Subscribe(_ => item.Dispose());
+            m_DeleteButton.onClick.AddListener(() => item.Dispose());
         }
     }
 }

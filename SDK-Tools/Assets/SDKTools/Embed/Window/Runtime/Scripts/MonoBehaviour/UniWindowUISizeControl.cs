@@ -1,6 +1,4 @@
 using System;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -58,13 +56,13 @@ namespace SDKTools.Window
 
         private const PointerEventData.InputButton m_ButtonType = PointerEventData.InputButton.Left;
 
-        private ReactiveProperty<EModeSize> m_ModeSize = new ReactiveProperty<EModeSize>(EModeSize.Normal);
-        public IReactiveProperty<EModeSize> ModeSize { get => m_ModeSize; }
+        private EModeSize m_ModeSize = EModeSize.Normal;
+        public EModeSize ModeSize { get => m_ModeSize; set { if (m_ModeSize != value) { m_ModeSize = value; ModeSizeChanged(value); } } }
 
-        private ReactiveProperty<EModeCursol> m_ModeCursol = new ReactiveProperty<EModeCursol>(EModeCursol.Normal);
-        public IReactiveProperty<EModeCursol> ModeCursol { get => m_ModeCursol; }
+        private EModeCursol m_ModeCursol = EModeCursol.Normal;
+        public EModeCursol ModeCursol { get => m_ModeCursol; set { if (m_ModeCursol != value) { m_ModeCursol = value; ModeCursolChanged(value); } } }
 
-        private ReactiveCollection<object> m_CursolControlled = new ReactiveCollection<object>();
+        private int m_CursolControlledCount = 0;
 
         private float m_HeightBuffer = default;
 
@@ -74,51 +72,109 @@ namespace SDKTools.Window
 
             m_HeightBuffer = m_Panel.rectTransform.rect.height;
 
-            m_ModeSize.Subscribe(ModeSizeChanged);
-            m_ModeCursol.Subscribe(ModeCursolChanged);
+            // Initialize mode values
+            ModeSizeChanged(m_ModeSize);
+            ModeCursolChanged(m_ModeCursol);
 
-            m_CursolControlled
-                .ObserveCountChanged()
-                .Where(x => x == 0)
-                .Subscribe(_ => m_ModeCursol.Value = EModeCursol.Normal);
+            // Button click event
+            m_ButtonSizeChange.onClick.AddListener(() => SwitchModeSize());
 
-            m_ButtonSizeChange
-                .OnClickAsObservable()
-                .Subscribe(_ => SwitchModeSize());
+            // Add EventTrigger for panel events
+            var eventTrigger = m_Panel.gameObject.GetComponent<EventTrigger>();
+            if (eventTrigger == null)
+            {
+                eventTrigger = m_Panel.gameObject.AddComponent<EventTrigger>();
+            }
 
-            m_Panel
-                .OnPointerEnterAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnPointerEnter);
+            // OnPointerEnter
+            var pointerEnterEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.PointerEnter
+            };
+            pointerEnterEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnPointerEnter(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(pointerEnterEntry);
 
-            m_Panel
-                .OnPointerExitAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnPointerExit);
+            // OnPointerExit
+            var pointerExitEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.PointerExit
+            };
+            pointerExitEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnPointerExit(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(pointerExitEntry);
 
-            m_Panel
-                .OnInitializePotentialDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnInitializePotentialDrag);
+            // OnInitializePotentialDrag
+            var initializeDragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.InitializePotentialDrag
+            };
+            initializeDragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnInitializePotentialDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(initializeDragEntry);
 
-            m_Panel
-                .OnBeginDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnBeginDrag);
+            // OnBeginDrag
+            var beginDragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.BeginDrag
+            };
+            beginDragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnBeginDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(beginDragEntry);
 
-            m_Panel
-                .OnDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnDrag);
+            // OnDrag
+            var dragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.Drag
+            };
+            dragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(dragEntry);
 
-            m_Panel
-                .OnEndDragAsObservable()
-                .Where(x => x.button == m_ButtonType)
-                .Subscribe(OnEndDrag);
+            // OnEndDrag
+            var endDragEntry = new EventTrigger.Entry
+            {
+                eventID = EventTriggerType.EndDrag
+            };
+            endDragEntry.callback.AddListener((data) =>
+            {
+                if (data is PointerEventData pointerData && pointerData.button == m_ButtonType)
+                {
+                    OnEndDrag(pointerData);
+                }
+            });
+            eventTrigger.triggers.Add(endDragEntry);
+        }
 
-            m_Panel
-                .OnDisableAsObservable()
-                .Subscribe(_ => OnDisabled());
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            OnDisabled();
         }
 
         protected override void Start()
@@ -128,14 +184,14 @@ namespace SDKTools.Window
 
         public void SwitchModeSize()
         {
-            switch (m_ModeSize.Value)
+            switch (m_ModeSize)
             {
                 case EModeSize.Normal:
-                    m_ModeSize.Value = EModeSize.Mini;
+                    ModeSize = EModeSize.Mini;
                     break;
 
                 case EModeSize.Mini:
-                    m_ModeSize.Value = EModeSize.Normal;
+                    ModeSize = EModeSize.Normal;
                     break;
             }
         }
@@ -206,7 +262,7 @@ namespace SDKTools.Window
             return size;
         }
 
-        private IDisposable m_MouseOver = default;
+        private bool m_MouseOverActive = false;
 
         private float m_BorderSize = 5;
 
@@ -215,6 +271,14 @@ namespace SDKTools.Window
         private Vector2 m_PivotBuffer = default;
 
         private bool m_Dragging = false;
+
+        protected void Update()
+        {
+            if (m_MouseOverActive)
+            {
+                OnPointerOver();
+            }
+        }
 
         private void OnPointerOver()
         {
@@ -253,7 +317,7 @@ namespace SDKTools.Window
 
         private void ChangeCursolForRegion(ERectRegion eRectRegion)
         {
-            switch (m_ModeSize.Value)
+            switch (m_ModeSize)
             {
                 case EModeSize.Normal:
                     ChangeCursolForRegionAtNormal(eRectRegion);
@@ -270,27 +334,27 @@ namespace SDKTools.Window
             switch (eRectRegion)
             {
                 case ERectRegion.Center:
-                    m_ModeCursol.Value = EModeCursol.Normal;
+                    ModeCursol = EModeCursol.Normal;
                     break;
 
                 case ERectRegion.Top:
                 case ERectRegion.Bottom:
-                    m_ModeCursol.Value = EModeCursol.Vertical;
+                    ModeCursol = EModeCursol.Vertical;
                     break;
 
                 case ERectRegion.Left:
                 case ERectRegion.Right:
-                    m_ModeCursol.Value = EModeCursol.Horizontal;
+                    ModeCursol = EModeCursol.Horizontal;
                     break;
 
                 case ERectRegion.LeftTop:
                 case ERectRegion.RightBottom:
-                    m_ModeCursol.Value = EModeCursol.SlantingL;
+                    ModeCursol = EModeCursol.SlantingL;
                     break;
 
                 case ERectRegion.LeftBottom:
                 case ERectRegion.RightTop:
-                    m_ModeCursol.Value = EModeCursol.SlantingR;
+                    ModeCursol = EModeCursol.SlantingR;
                     break;
             }
         }
@@ -302,7 +366,7 @@ namespace SDKTools.Window
                 case ERectRegion.Center:
                 case ERectRegion.Top:
                 case ERectRegion.Bottom:
-                    m_ModeCursol.Value = EModeCursol.Normal;
+                    ModeCursol = EModeCursol.Normal;
                     break;
 
                 case ERectRegion.LeftBottom:
@@ -311,21 +375,21 @@ namespace SDKTools.Window
                 case ERectRegion.Right:
                 case ERectRegion.LeftTop:
                 case ERectRegion.RightTop:
-                    m_ModeCursol.Value = EModeCursol.Horizontal;
+                    ModeCursol = EModeCursol.Horizontal;
                     break;
             }
         }
 
-        private object m_PointerOverEvent = new object();
+        private bool m_PointerOverEventActive = false;
 
         private void OnPointerEnter(PointerEventData data)
         {
-            m_MouseOver = this.UpdateAsObservable()
-                .Subscribe(_ => OnPointerOver());
+            m_MouseOverActive = true;
 
-            if (!m_CursolControlled.Contains(m_PointerOverEvent))
+            if (!m_PointerOverEventActive)
             {
-                m_CursolControlled.Add(m_PointerOverEvent);
+                m_PointerOverEventActive = true;
+                m_CursolControlledCount++;
             }
         }
 
@@ -336,11 +400,18 @@ namespace SDKTools.Window
 
         private void EndPointerOver()
         {
-            DisposableHelper.DisposeAndNull(ref m_MouseOver);
+            m_MouseOverActive = false;
 
-            if (m_CursolControlled.Contains(m_PointerOverEvent))
+            if (m_PointerOverEventActive)
             {
-                m_CursolControlled.Remove(m_PointerOverEvent);
+                m_PointerOverEventActive = false;
+                m_CursolControlledCount--;
+
+                if (m_CursolControlledCount <= 0)
+                {
+                    m_CursolControlledCount = 0;
+                    ModeCursol = EModeCursol.Normal;
+                }
             }
         }
 
@@ -355,7 +426,7 @@ namespace SDKTools.Window
             m_InitialPointerPosition = data.position;
         }
 
-        private object m_DragEvent = new object();
+        private bool m_DragEventActive = false;
 
         private void OnBeginDrag(PointerEventData data)
         {
@@ -368,9 +439,10 @@ namespace SDKTools.Window
 
             ChangeCursolForRegion(m_InitialRegion);
 
-            if (!m_CursolControlled.Contains(m_DragEvent))
+            if (!m_DragEventActive)
             {
-                m_CursolControlled.Add(m_DragEvent);
+                m_DragEventActive = true;
+                m_CursolControlledCount++;
             }
         }
 
@@ -395,7 +467,7 @@ namespace SDKTools.Window
                 m_Panel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             }
 
-            if (m_ModeSize.Value == EModeSize.Normal)
+            if (m_ModeSize == EModeSize.Normal)
             {
                 if (Mathf.Approximately(m_Panel.rectTransform.pivot.y, 0.0f))
                 {
@@ -422,9 +494,16 @@ namespace SDKTools.Window
 
             m_Panel.rectTransform.SetPivotWithKeepingPosition(m_PivotBuffer);
 
-            if (m_CursolControlled.Contains(m_DragEvent))
+            if (m_DragEventActive)
             {
-                m_CursolControlled.Remove(m_DragEvent);
+                m_DragEventActive = false;
+                m_CursolControlledCount--;
+
+                if (m_CursolControlledCount <= 0)
+                {
+                    m_CursolControlledCount = 0;
+                    ModeCursol = EModeCursol.Normal;
+                }
             }
         }
 

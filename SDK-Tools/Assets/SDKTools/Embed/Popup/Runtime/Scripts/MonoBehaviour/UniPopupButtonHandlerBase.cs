@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -22,8 +20,7 @@ namespace SDKTools.Popup
 
         #endregion
 
-        private readonly Subject<TPopup> m_PopupOpening = new Subject<TPopup>();
-        public IObservable<TPopup> OnPopupOpening => m_PopupOpening;
+        public event Action<TPopup> OnPopupOpening;
 
         private readonly DisposableHandler m_Handler = new DisposableHandler();
 
@@ -33,30 +30,33 @@ namespace SDKTools.Popup
 
             if (modeSwitch)
             {
-                Button
-                    .OnClickAsObservable()
-                    .Subscribe(x => UniPopupItem.Switch(this))
-                    .AddTo(m_Handler.Disposer);
+                Button.onClick.AddListener(() => UniPopupItem.Switch(this));
             }
             else
             {
-                Button
-                    .OnClickAsObservable()
-                    .Subscribe(x => UniPopupItem.Open(this))
-                    .AddTo(m_Handler.Disposer);
+                Button.onClick.AddListener(() => UniPopupItem.Open(this));
             }
+        }
 
+        private void Update()
+        {
             // Hack
-            this.UpdateAsObservable()
-                .Where(_ => CloseWhenClickOnOutside)
-                .Where(_ => Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))
-                .Where(_ => CheckClickOnOutside())
-                .Subscribe(_ => UniPopupItem.Close())
-                .AddTo(m_Handler.Disposer);
+            if (CloseWhenClickOnOutside && (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)))
+            {
+                if (CheckClickOnOutside())
+                {
+                    UniPopupItem.Close();
+                }
+            }
         }
 
         protected void Terminate()
         {
+            if (Button != null)
+            {
+                Button.onClick.RemoveAllListeners();
+            }
+
             m_Handler.DisposeAll();
         }
 

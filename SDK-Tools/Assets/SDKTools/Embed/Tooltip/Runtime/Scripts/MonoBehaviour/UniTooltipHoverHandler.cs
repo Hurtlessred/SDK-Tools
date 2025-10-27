@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
 using SDKTools.Popup;
@@ -20,14 +19,21 @@ namespace SDKTools.Tooltip
 
 			Initialize();
 
-			base.OnPopupOpening
-				.Where(_ => m_EnableTextUpdate)
-				.Subscribe(x => x.Text = m_Text)
-				.AddTo(disposer);
+			base.OnPopupOpening += HandlePopupOpening;
+		}
+
+		private void HandlePopupOpening(IUniPopupTextItem item)
+		{
+			if (m_EnableTextUpdate)
+			{
+				item.Text = m_Text;
+			}
 		}
 
 		void StaticHolder<IUniPopupTextItem>.IObserver.InstanceUnregistered(IUniPopupTextItem tooltip)
 		{
+			base.OnPopupOpening -= HandlePopupOpening;
+
 			m_Handler.Dispose(tooltip);
 
 			Terminate();

@@ -1,5 +1,4 @@
 using System;
-using UniRx;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -43,7 +42,7 @@ namespace SDKTools.Message
 
 			MessageToText(data);
 
-			m_MessageStream = MessageCache.GetEventReader<TData>(name).Read(MessageToText).AddTo(m_Text);
+			m_MessageStream = MessageCache.GetEventReader<TData>(name).Read(MessageToText);
 
             return MessageCache.GetEventWriter<TData>(name);
         }

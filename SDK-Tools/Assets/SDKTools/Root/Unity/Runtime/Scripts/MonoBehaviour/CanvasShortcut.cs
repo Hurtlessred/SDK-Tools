@@ -1,7 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 
 #if UNITY_INPUT_SYSTEM
@@ -33,14 +31,18 @@ namespace SDKTools
             m_InputAction.Enable();
 
             m_InputAction.performed += OnPerformed;
-
-#else
-            this.UpdateAsObservable()
-                .Where(_ => UnityEngine.Input.GetKeyDown(m_KeyShortCut))
-                .Subscribe(_ => m_CanvasContainer.SwitchEnable())
-                .AddTo(this);
 #endif
         }
+
+#if !UNITY_INPUT_SYSTEM
+        private void Update()
+        {
+            if (UnityEngine.Input.GetKeyDown(m_KeyShortCut))
+            {
+                m_CanvasContainer.SwitchEnable();
+            }
+        }
+#endif
 
         private void OnPerformed(InputAction.CallbackContext callback)
         {

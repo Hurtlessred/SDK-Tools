@@ -1,9 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -13,48 +9,85 @@ namespace SDKTools
     {
         private GameObject m_GameObject;
 
-        private readonly ReactiveProperty<bool> m_Hovered = new ReactiveProperty<bool>(false);
-        public bool Hovered => m_Hovered.Value;
-        public IObservable<bool> OnHoveredChanged => m_Hovered;
+        private bool m_Hovered;
+        public bool Hovered => m_Hovered;
+        public event Action<bool> OnHoveredChanged;
 
-        public IObservable<bool> OnHoverStart => m_Hovered.Where(x => x == true);
-        public IObservable<bool> OnHoverEnd => m_Hovered.Where(x => x == false);
+        public event Action OnHoverStart;
+        public event Action OnHoverEnd;
 
-        private readonly ReactiveProperty<Vector3> m_PointerPosition = new ReactiveProperty<Vector3>();
-        public IObservable<Vector3> OnPointerMoved => m_PointerPosition;
+        private Vector3 m_PointerPosition;
+        public event Action<Vector3> OnPointerMoved;
 
-        private readonly Subject<PointerEventData> m_PointerDown = new Subject<PointerEventData>();
-        public IObservable<PointerEventData> OnPointerDown => m_PointerDown;
-
-        private readonly Subject<PointerEventData> m_PointerUp = new Subject<PointerEventData>();
-        public IObservable<PointerEventData> OnPointerUp => m_PointerUp;
+        public event Action<PointerEventData> OnPointerDown;
+        public event Action<PointerEventData> OnPointerUp;
 
         private readonly Stopwatch m_Stopwatch = new Stopwatch();
         public TimeSpan HoverElapsed => m_Stopwatch.Elapsed;
 
-        private readonly DisposableHandler m_Handler = new DisposableHandler();
+        private MonoBehaviour m_MonoBehaviour;
+        private EventTrigger m_EventTrigger;
+        private UpdateMonitor m_UpdateMonitor;
+        private DisableMonitor m_DisableMonitor;
 
-        public RaycastObserver(GameObject obj)
+        public RaycastObserver(MonoBehaviour mono)
         {
-            m_Handler.Reset();
+            m_MonoBehaviour = mono;
+            m_GameObject = mono.gameObject;
 
-            m_GameObject = obj;
-
-            obj.UpdateAsObservable().Subscribe(_ => Observe()).AddTo(m_Handler.Disposer);
-            obj.OnDisableAsObservable().Subscribe(_ => NoHit()).AddTo(m_Handler.Disposer);
+            SetupMonitoring();
         }
 
-        public RaycastObserver(UIBehaviour behaviour)
+        private void SetupMonitoring()
         {
-            m_Handler.Reset();
+            // Setup Update monitoring
+            m_UpdateMonitor = m_MonoBehaviour.GetComponent<UpdateMonitor>();
+            if (m_UpdateMonitor == null)
+            {
+                m_UpdateMonitor = m_MonoBehaviour.gameObject.AddComponent<UpdateMonitor>();
+            }
+            m_UpdateMonitor.OnUpdate += Observe;
 
-            m_GameObject = behaviour.gameObject;
+            // Setup Disable monitoring
+            m_DisableMonitor = m_MonoBehaviour.GetComponent<DisableMonitor>();
+            if (m_DisableMonitor == null)
+            {
+                m_DisableMonitor = m_MonoBehaviour.gameObject.AddComponent<DisableMonitor>();
+            }
+            m_DisableMonitor.OnDisabled += NoHit;
 
-            behaviour.UpdateAsObservable().Subscribe(_ => Observe()).AddTo(m_Handler.Disposer);
-            behaviour.OnDisableAsObservable().Subscribe(_ => NoHit()).AddTo(m_Handler.Disposer);
+            // Setup EventTrigger for pointer events
+            m_EventTrigger = m_MonoBehaviour.GetComponent<EventTrigger>();
+            if (m_EventTrigger == null)
+            {
+                m_EventTrigger = m_MonoBehaviour.gameObject.AddComponent<EventTrigger>();
+            }
 
-            behaviour.OnPointerDownAsObservable().Where(_ => Hovered).Subscribe(m_PointerDown).AddTo(m_Handler.Disposer);
-            behaviour.OnPointerUpAsObservable().Where(_ => Hovered).Subscribe(m_PointerUp).AddTo(m_Handler.Disposer);
+            AddEventTrigger(EventTriggerType.PointerDown, HandlePointerDown);
+            AddEventTrigger(EventTriggerType.PointerUp, HandlePointerUp);
+        }
+
+        private void AddEventTrigger(EventTriggerType type, Action<PointerEventData> callback)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener((data) => callback((PointerEventData)data));
+            m_EventTrigger.triggers.Add(entry);
+        }
+
+        private void HandlePointerDown(PointerEventData data)
+        {
+            if (Hovered)
+            {
+                OnPointerDown?.Invoke(data);
+            }
+        }
+
+        private void HandlePointerUp(PointerEventData data)
+        {
+            if (Hovered)
+            {
+                OnPointerUp?.Invoke(data);
+            }
         }
 
         private void Observe()
@@ -86,31 +119,81 @@ namespace SDKTools
 
         private void Hit()
         {
-            if (m_Hovered.Value == false)
+            if (m_Hovered == false)
             {
-                m_Hovered.Value = true;
+                SetHovered(true);
                 m_Stopwatch.Start();
             }
 
-            if (m_PointerPosition.Value != Input.mousePosition)
+            if (m_PointerPosition != Input.mousePosition)
             {
                 m_Stopwatch.Restart();
-                m_PointerPosition.Value = Input.mousePosition;
+                SetPointerPosition(Input.mousePosition);
             }
         }
 
         private void NoHit()
         {
-            if (m_Hovered.Value == true)
+            if (m_Hovered == true)
             {
-                m_Hovered.Value = false;
+                SetHovered(false);
                 m_Stopwatch.Stop();
             }
         }
 
+        private void SetHovered(bool value)
+        {
+            m_Hovered = value;
+            OnHoveredChanged?.Invoke(value);
+
+            if (value)
+                OnHoverStart?.Invoke();
+            else
+                OnHoverEnd?.Invoke();
+        }
+
+        private void SetPointerPosition(Vector3 value)
+        {
+            m_PointerPosition = value;
+            OnPointerMoved?.Invoke(value);
+        }
+
         public void Dispose()
         {
-            m_Handler.DisposeAll();
+            if (m_UpdateMonitor != null)
+            {
+                m_UpdateMonitor.OnUpdate -= Observe;
+            }
+
+            if (m_DisableMonitor != null)
+            {
+                m_DisableMonitor.OnDisabled -= NoHit;
+            }
+
+            if (m_EventTrigger != null)
+            {
+                UnityEngine.Object.Destroy(m_EventTrigger);
+            }
+        }
+
+        private class UpdateMonitor : MonoBehaviour
+        {
+            public event Action OnUpdate;
+
+            private void Update()
+            {
+                OnUpdate?.Invoke();
+            }
+        }
+
+        private class DisableMonitor : MonoBehaviour
+        {
+            public event Action OnDisabled;
+
+            private void OnDisable()
+            {
+                OnDisabled?.Invoke();
+            }
         }
     }
 }

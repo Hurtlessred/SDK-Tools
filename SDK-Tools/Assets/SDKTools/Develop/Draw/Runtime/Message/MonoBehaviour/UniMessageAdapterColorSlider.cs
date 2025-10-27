@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -53,9 +51,9 @@ namespace SDKTools.Message
                     m_SliderH.value = h;
                     m_SliderS.value = s;
                     m_SliderV.value = v;
-                    SliderH.OnValueChangedAsObservable().Subscribe(_ => SendColor(name)).AddTo(m_Handler.Disposer);
-                    SliderS.OnValueChangedAsObservable().Subscribe(_ => SendColor(name)).AddTo(m_Handler.Disposer);
-                    SliderV.OnValueChangedAsObservable().Subscribe(_ => SendColor(name)).AddTo(m_Handler.Disposer);
+                    SliderH.onValueChanged.AddListener(_ => SendColor(name));
+                    SliderS.onValueChanged.AddListener(_ => SendColor(name));
+                    SliderV.onValueChanged.AddListener(_ => SendColor(name));
                     break;
 
                 default:
@@ -85,7 +83,7 @@ namespace SDKTools.Message
             {
                 case Color c:
                     m_ColorOutput.color = c;
-                    MessageCache.GetEventReader<Color>(name).Read(x => m_ColorOutput.color = x).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<Color>(name).Read(x => m_ColorOutput.color = x));
                     break;
 
                 default:
@@ -101,6 +99,10 @@ namespace SDKTools.Message
             m_SliderS.interactable = true;
             m_SliderV.interactable = true;
 
+            m_SliderH.onValueChanged.RemoveAllListeners();
+            m_SliderS.onValueChanged.RemoveAllListeners();
+            m_SliderV.onValueChanged.RemoveAllListeners();
+
             return RegisterAsSenderInternal(name, data);
         }
 
@@ -110,6 +112,10 @@ namespace SDKTools.Message
             m_SliderS.interactable = false;
             m_SliderV.interactable = false;
 
+            m_SliderH.onValueChanged.RemoveAllListeners();
+            m_SliderS.onValueChanged.RemoveAllListeners();
+            m_SliderV.onValueChanged.RemoveAllListeners();
+
             return RegisterAsReceiverInternal(name, data);
         }
 
@@ -118,6 +124,10 @@ namespace SDKTools.Message
             m_SliderH.interactable = true;
             m_SliderS.interactable = true;
             m_SliderV.interactable = true;
+
+            m_SliderH.onValueChanged.RemoveAllListeners();
+            m_SliderS.onValueChanged.RemoveAllListeners();
+            m_SliderV.onValueChanged.RemoveAllListeners();
 
             return (RegisterAsSenderInternal(name, data), RegisterAsReceiverInternal(name, data));
         }

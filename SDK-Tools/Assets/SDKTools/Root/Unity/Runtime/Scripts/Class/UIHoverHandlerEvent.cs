@@ -1,76 +1,122 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace SDKTools
 {
     public class UIHoverHandlerEvent : IUIHoverHandler, IDisposable
     {
-        private UIBehaviour m_PanelInput;
+        private bool m_Hovered;
+        public bool Hovered => m_Hovered;
 
-        private ReactiveProperty<bool> m_Hovered = new ReactiveProperty<bool>();
-        public bool Hovered => m_Hovered.Value;
+        public event Action OnHoverStart;
+        public event Action OnHoverEnd;
 
-        public IObservable<bool> OnHoverStart => m_Hovered.Where(x => x == true);
-        public IObservable<bool> OnHoverEnd => m_Hovered.Where(x => x == false);
+        private bool m_HoverInRect;
+        public bool HoverInRect => m_HoverInRect;
 
-        private ReactiveProperty<bool> m_HoverInRect = new ReactiveProperty<bool>();
-        public bool HoverInRect => m_HoverInRect.Value;
-
-        public IObservable<bool> OnHoverInRectEnter => m_HoverInRect.Where(x => x == true);
-        public IObservable<bool> OnHoverInRectExit => m_HoverInRect.Where(x => x == false);
+        public event Action OnHoverInRectEnter;
+        public event Action OnHoverInRectExit;
 
         public bool HandleEnabled { get; set; } = true;
 
-        private CompositeDisposableHandler<object> m_Handler = new CompositeDisposableHandler<object>();
+        private MonoBehaviour m_MonoBehaviour;
+        private EventTrigger m_EventTrigger;
+        private DisableMonitor m_DisableMonitor;
 
-        public UIHoverHandlerEvent(UIBehaviour input)
+        public UIHoverHandlerEvent(MonoBehaviour mono)
         {
-            var disposer = m_Handler.Reset(this);
+            m_MonoBehaviour = mono;
 
-            m_PanelInput = input;
+            // Setup EventTrigger
+            m_EventTrigger = mono.GetComponent<EventTrigger>();
+            if (m_EventTrigger == null)
+            {
+                m_EventTrigger = mono.gameObject.AddComponent<EventTrigger>();
+            }
 
-            m_PanelInput
-                .OnPointerEnterAsObservable()
-                .Where(_ => HandleEnabled)
-                .Subscribe(_ => m_Hovered.Value = true)
-                .AddTo(disposer);
+            AddEventTrigger(EventTriggerType.PointerEnter, HandlePointerEnter);
+            AddEventTrigger(EventTriggerType.PointerExit, HandlePointerExit);
 
-            m_PanelInput
-                .OnPointerExitAsObservable()
-                .Subscribe(_ => m_Hovered.Value = false)
-                .AddTo(disposer);
+            // Monitor OnDisable
+            m_DisableMonitor = mono.GetComponent<DisableMonitor>();
+            if (m_DisableMonitor == null)
+            {
+                m_DisableMonitor = mono.gameObject.AddComponent<DisableMonitor>();
+            }
+            m_DisableMonitor.OnDisabled += HandleDisabled;
+        }
 
-            m_PanelInput
-                .OnDisableAsObservable()
-                .Subscribe(_ => m_Hovered.Value = false)
-                .AddTo(disposer);
+        private void AddEventTrigger(EventTriggerType type, Action<PointerEventData> callback)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener((data) => callback((PointerEventData)data));
+            m_EventTrigger.triggers.Add(entry);
+        }
 
-            m_PanelInput
-                .OnPointerEnterAsObservable()
-                .Where(_ => HandleEnabled)
-                .Subscribe(_ => m_HoverInRect.Value = true)
-                .AddTo(disposer);
+        private void HandlePointerEnter(PointerEventData data)
+        {
+            if (!HandleEnabled) return;
 
-            m_PanelInput
-                .OnPointerExitAsObservable()
-                .Subscribe(_ => m_HoverInRect.Value = false)
-                .AddTo(disposer);
+            SetHovered(true);
+            SetHoverInRect(true);
+        }
 
-            m_PanelInput
-                .OnDisableAsObservable()
-                .Subscribe(_ => m_HoverInRect.Value = false)
-                .AddTo(disposer);
+        private void HandlePointerExit(PointerEventData data)
+        {
+            SetHovered(false);
+            SetHoverInRect(false);
+        }
+
+        private void HandleDisabled()
+        {
+            SetHovered(false);
+            SetHoverInRect(false);
+        }
+
+        private void SetHovered(bool value)
+        {
+            if (m_Hovered == value) return;
+            m_Hovered = value;
+
+            if (value)
+                OnHoverStart?.Invoke();
+            else
+                OnHoverEnd?.Invoke();
+        }
+
+        private void SetHoverInRect(bool value)
+        {
+            if (m_HoverInRect == value) return;
+            m_HoverInRect = value;
+
+            if (value)
+                OnHoverInRectEnter?.Invoke();
+            else
+                OnHoverInRectExit?.Invoke();
         }
 
         public void Dispose()
         {
-            m_Handler.DisposeAll();
+            if (m_DisableMonitor != null)
+            {
+                m_DisableMonitor.OnDisabled -= HandleDisabled;
+            }
+
+            if (m_EventTrigger != null)
+            {
+                UnityEngine.Object.Destroy(m_EventTrigger);
+            }
+        }
+
+        private class DisableMonitor : MonoBehaviour
+        {
+            public event Action OnDisabled;
+
+            private void OnDisable()
+            {
+                OnDisabled?.Invoke();
+            }
         }
     }
 }

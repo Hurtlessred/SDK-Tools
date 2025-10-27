@@ -1,7 +1,5 @@
 using System;
 using System.Linq;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.UI;
 using Cysharp.Threading.Tasks;
@@ -29,8 +27,7 @@ namespace SDKTools.Popup
 
         private UIHoverHandlerRaycast m_UIHoverHandler;
 
-        private readonly Subject<TPopup> m_PopupOpening = new Subject<TPopup>();
-        public IObservable<TPopup> OnPopupOpening => m_PopupOpening;
+        public event Action<TPopup> OnPopupOpening;
 
         public bool HandleEnabled { get; set; } = true;
 
@@ -47,35 +44,51 @@ namespace SDKTools.Popup
 
             m_Handler.Reset();
 
-            m_UIHoverHandler.OnHoverStart
-                .Where(_ => HandleEnabled)
-                .Where(_ => UniPopupItem != null)
-                //.Do(_ => UnityEngine.Debug.Log($"m_UIHoverHandler.OnHoverStart", this))
-                .Subscribe(x => EnableHandler())
-                .AddTo(m_Handler.Disposer);
-
-            m_UIHoverHandler.OnPointerMoved
-                .Where(_ => UniPopupItem != null)
-                .Where(_ => UniPopupItem.IsOpened)
-                //.Do(_ => UnityEngine.Debug.Log($"m_UIHoverHandler.OnPointerMoved", this))
-                .Subscribe(x => UniPopupItem.Close(this))
-                .AddTo(m_Handler.Disposer);
-
-            m_UIHoverHandler.OnHoverEnd
-                .Where(_ => UniPopupItem != null)
-                //.Do(_ => UnityEngine.Debug.Log($"m_UIHoverHandler.OnHoverEnd", this))
-                .Subscribe(x => CloseAndDisable())
-                .AddTo(m_Handler.Disposer);
+            m_UIHoverHandler.OnHoverStart += HandleHoverStart;
+            m_UIHoverHandler.OnPointerMoved += HandlePointerMoved;
+            m_UIHoverHandler.OnHoverEnd += HandleHoverEnd;
         }
 
         protected void Terminate()
         {
+            if (m_UIHoverHandler != null)
+            {
+                m_UIHoverHandler.OnHoverStart -= HandleHoverStart;
+                m_UIHoverHandler.OnPointerMoved -= HandlePointerMoved;
+                m_UIHoverHandler.OnHoverEnd -= HandleHoverEnd;
+            }
+
             m_Handler.DisposeAll();
 
             CloseAndDisable();
         }
 
+        private void HandleHoverStart()
+        {
+            if (HandleEnabled && UniPopupItem != null)
+            {
+                EnableHandler();
+            }
+        }
+
+        private void HandlePointerMoved(Vector2 position)
+        {
+            if (UniPopupItem != null && UniPopupItem.IsOpened)
+            {
+                UniPopupItem.Close(this);
+            }
+        }
+
+        private void HandleHoverEnd()
+        {
+            if (UniPopupItem != null)
+            {
+                CloseAndDisable();
+            }
+        }
+
         private readonly DisposableHandler m_HandlerHover = new DisposableHandler();
+        private bool m_HandlerEnabled = false;
 
         private void EnableHandler()
         {
@@ -88,18 +101,20 @@ namespace SDKTools.Popup
             // UnityEngine.Debug.Log($"UniPopupHoverHandlerBase.Enable", this);
 
             m_HandlerHover.Reset();
+            m_HandlerEnabled = true;
+        }
 
-            this.UpdateAsObservable()
-                .Where(_ => !UniPopupItem.IsOpened)
-                //.Do(_ => UnityEngine.Debug.Log($"m_UIHoverHandler : HoverElapsed : {m_UIHoverHandler.HoverElapsed} > Interval : {Interval}", this))
-                .Where(_ => m_UIHoverHandler.HoverElapsed > Interval)
-                .Subscribe(async _ => await OpenItemAsync())
-                .AddTo(m_HandlerHover.Disposer);
+        private void Update()
+        {
+            if (m_HandlerEnabled && !UniPopupItem.IsOpened && m_UIHoverHandler.HoverElapsed > Interval)
+            {
+                OpenItemAsync().Forget();
+            }
         }
 
         private async UniTask OpenItemAsync()
         {
-            m_PopupOpening.OnNext(UniPopupItem);
+            OnPopupOpening?.Invoke(UniPopupItem);
 
             await UniTask.Yield();
 
@@ -132,6 +147,7 @@ namespace SDKTools.Popup
         {
             // UnityEngine.Debug.Log($"m_UIHoverHandler.Disable");
 
+            m_HandlerEnabled = false;
             m_HandlerHover.DisposeAll();
         }
 

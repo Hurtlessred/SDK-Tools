@@ -1,6 +1,6 @@
 using System;
-using UniRx;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.Playables;
 using UnityEngine.UI;
@@ -44,7 +44,7 @@ namespace SDKTools.Message
 
         private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
-            Action<float> send;
+            UnityAction<float> send;
 
             switch (data)
             {
@@ -71,14 +71,14 @@ namespace SDKTools.Message
                     break;
 
                 case Unit u:
-                    send = x => MessageCache.SendMessage(name, Unit.Default);
+                    send = x => MessageCache.SendMessage(name, SDKTools.Unit.Default);
                     break;
 
                 default:
                     throw new InvalidCastException($"Cast was failed! string to {typeof(TData).Name}");
             }
 
-            m_Slider.OnValueChangedAsObservable().Subscribe(send).AddTo(m_Handler.Disposer);
+            m_Slider.onValueChanged.AddListener(send);
 
             return MessageCache.GetEventReader<TData>(name);
         }
@@ -89,27 +89,27 @@ namespace SDKTools.Message
             {
                 case float v:
                     m_Slider.value = v;
-                    MessageCache.GetEventReader<float>(name).Read(x => m_Slider.value = x).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<float>(name).Read(x => m_Slider.value = x));
                     break;
 
                 case int v:
                     m_Slider.value = v;
-                    MessageCache.GetEventReader<int>(name).Read(x => m_Slider.value = x).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<int>(name).Read(x => m_Slider.value = x));
                     break;
 
                 case bool v:
                     ImportBool(v);
-                    MessageCache.GetEventReader<bool>(name).Read(x => ImportBool(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<bool>(name).Read(x => ImportBool(x)));
                     break;
 
                 case string v:
                     ImportString(v);
-                    MessageCache.GetEventReader<string>(name).Read(x => ImportString(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<string>(name).Read(x => ImportString(x)));
                     break;
 
                 default:
                     ImportDefault(data);
-                    MessageCache.GetEventReader<TData>(name).Read(x => ImportDefault(x)).AddTo(m_Handler.Disposer);
+                    m_Handler.Disposer.Add(MessageCache.GetEventReader<TData>(name).Read(x => ImportDefault(x)));
                     break;
             }
 
@@ -161,6 +161,7 @@ namespace SDKTools.Message
             m_Slider.interactable = true;
 
             m_Handler.Reset();
+            m_Slider.onValueChanged.RemoveAllListeners();
 
             return RegisterAsSenderInternal(name, data);
         }
@@ -170,6 +171,7 @@ namespace SDKTools.Message
             m_Slider.interactable = false;
 
             m_Handler.Reset();
+            m_Slider.onValueChanged.RemoveAllListeners();
 
             return RegisterAsReceiverInternal(name, data);
         }
@@ -179,6 +181,7 @@ namespace SDKTools.Message
             m_Slider.interactable = true;
 
             m_Handler.Reset();
+            m_Slider.onValueChanged.RemoveAllListeners();
 
             return (RegisterAsSenderInternal(name, data), RegisterAsReceiverInternal(name, data));
         }

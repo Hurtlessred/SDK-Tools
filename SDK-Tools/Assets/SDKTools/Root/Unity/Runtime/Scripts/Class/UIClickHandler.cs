@@ -1,9 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using UniRx;
-using UniRx.Triggers;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -11,115 +7,109 @@ namespace SDKTools
 {
     public class UIClickHandler : IUIClickHandler, IDisposable
     {
-        public enum EClickType
-        {
-            Single,
-            Double,
-        }
+        public event Action<PointerEventData> OnClicked;
+        public event Action<PointerEventData> OnSingleClicked;
+        public event Action<PointerEventData> OnDoubleClicked;
 
-        private IObservable<PointerEventData> m_ClickStream;
-        public IObservable<PointerEventData> OnClicked => m_ClickStream;
+        public event Action<PointerEventData> OnInitializePotentialDrag;
+        public event Action<PointerEventData> OnBiginDrag;
+        public event Action<PointerEventData> OnDrag;
+        public event Action<PointerEventData> OnEndDrag;
 
-        public IObservable<PointerEventData> OnInitializePotentialDrag => m_UIBehaviour.OnInitializePotentialDragAsObservable();
-        public IObservable<PointerEventData> OnBiginDrag => m_UIBehaviour.OnBeginDragAsObservable();
-        public IObservable<PointerEventData> OnDrag => m_UIBehaviour.OnDragAsObservable();
-        public IObservable<PointerEventData> OnEndDrag => m_UIBehaviour.OnEndDragAsObservable();
-
-        private readonly Subject<PointerEventData> m_SingleClicked = new Subject<PointerEventData>();
-        public IObservable<PointerEventData> OnSingleClicked => m_SingleClicked;
-
-        private readonly Subject<PointerEventData> m_DoubleClicked = new Subject<PointerEventData>();
-        public IObservable<PointerEventData> OnDoubleClicked => m_DoubleClicked;
-
-        private CompositeDisposable m_Disposables = new CompositeDisposable();
-
-        private bool m_Wating = false;
+        private bool m_Waiting = false;
         private bool m_Dragged = false;
+        private PointerEventData m_PendingClickData;
 
-        private UIBehaviour m_UIBehaviour;
-        private TimeSpan Interval { get; set; }
+        private MonoBehaviour m_MonoBehaviour;
+        private EventTrigger m_EventTrigger;
+        private float m_IntervalSeconds;
+        private Coroutine m_WaitCoroutine;
 
-        public UIClickHandler(UIBehaviour ui, TimeSpan interval)
+        public UIClickHandler(MonoBehaviour mono, float intervalSeconds = 0.25f)
         {
-            m_UIBehaviour = ui;
+            m_MonoBehaviour = mono;
+            m_IntervalSeconds = intervalSeconds;
 
-            Interval = interval;
+            // Setup EventTrigger
+            m_EventTrigger = mono.GetComponent<EventTrigger>();
+            if (m_EventTrigger == null)
+            {
+                m_EventTrigger = mono.gameObject.AddComponent<EventTrigger>();
+            }
 
-            m_ClickStream = m_UIBehaviour
-                .OnPointerClickAsObservable()
-                .Where(_ => !CheckDragged())
-                .Share();
-
-            m_ClickStream
-                .Where(x => !m_Wating)
-                .Subscribe(x => WaitSecondClick(x))
-                .AddTo(m_Disposables);
-
-            m_UIBehaviour
-                .OnBeginDragAsObservable()
-                //.Do(_ => Debug.Log($"OnBeginDragAsObservable"))
-                .Subscribe(_ => m_Dragged = true)
-                .AddTo(m_Disposables);
-
-            // Hack : I'm not sure but it is need to work OnBeginDragAsObservable
-            m_UIBehaviour
-                .OnDragAsObservable()
-                //.Do(_ => Debug.Log($"OnDragAsObservable"))
-                .Subscribe(/*_ => m_Dragged = true*/)
-                .AddTo(m_Disposables);
-
-            m_UIBehaviour
-                .OnEndDragAsObservable()
-                //.Do(_ => Debug.Log($"OnEndDragAsObservable"))
-                .Subscribe(/*_ => m_Dragged = true*/)
-                .AddTo(m_Disposables);
+            AddEventTrigger(EventTriggerType.PointerClick, HandlePointerClick);
+            AddEventTrigger(EventTriggerType.InitializePotentialDrag, data => OnInitializePotentialDrag?.Invoke(data));
+            AddEventTrigger(EventTriggerType.BeginDrag, HandleBeginDrag);
+            AddEventTrigger(EventTriggerType.Drag, data => OnDrag?.Invoke(data));
+            AddEventTrigger(EventTriggerType.EndDrag, data => OnEndDrag?.Invoke(data));
         }
 
-        public UIClickHandler(UIBehaviour ui) : this(ui, TimeSpan.FromMilliseconds(250f))
-        {            
+        private void AddEventTrigger(EventTriggerType type, Action<PointerEventData> callback)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener((data) => callback((PointerEventData)data));
+            m_EventTrigger.triggers.Add(entry);
         }
 
-        private void WaitSecondClick(PointerEventData data)
+        private void HandlePointerClick(PointerEventData data)
         {
-            m_Wating = true;
+            if (CheckDragged()) return;
 
-            var streamTimeout = Observable.Timer(Interval).Select(_ => (EClickType.Single, data)).First();
-            var streamSecondClick = m_ClickStream.Where(x => x.button == data.button).Select(x => (EClickType.Double, x)).First();
+            OnClicked?.Invoke(data);
 
-            Observable
-                .Amb(streamTimeout, streamSecondClick)
-                .First()
-                .Subscribe(x => Clicked(x.Item1, x.Item2))
-                .AddTo(m_Disposables);
+            if (!m_Waiting)
+            {
+                m_Waiting = true;
+                m_PendingClickData = data;
+                m_WaitCoroutine = m_MonoBehaviour.StartCoroutine(WaitForSecondClick(data));
+            }
+            else
+            {
+                if (m_WaitCoroutine != null)
+                {
+                    m_MonoBehaviour.StopCoroutine(m_WaitCoroutine);
+                    m_WaitCoroutine = null;
+                }
+                m_Waiting = false;
+                OnDoubleClicked?.Invoke(data);
+            }
+        }
+
+        private void HandleBeginDrag(PointerEventData data)
+        {
+            m_Dragged = true;
+            OnBiginDrag?.Invoke(data);
+        }
+
+        private IEnumerator WaitForSecondClick(PointerEventData data)
+        {
+            yield return new WaitForSeconds(m_IntervalSeconds);
+
+            if (m_Waiting)
+            {
+                m_Waiting = false;
+                OnSingleClicked?.Invoke(data);
+            }
         }
 
         private bool CheckDragged()
         {
             var dragged = m_Dragged;
             m_Dragged = false;
-            //Debug.Log($"CheckDragged : {dragged}");
             return dragged;
-        }
-
-        private void Clicked(EClickType type, PointerEventData data)
-        {
-            switch (type)
-            {
-                case EClickType.Single:
-                    m_SingleClicked.OnNext(data);
-                    break;
-
-                case EClickType.Double:
-                    m_DoubleClicked.OnNext(data);
-                    break;
-            }
-
-            m_Wating = false;
         }
 
         public void Dispose()
         {
-            m_Disposables.Dispose();
+            if (m_WaitCoroutine != null && m_MonoBehaviour != null)
+            {
+                m_MonoBehaviour.StopCoroutine(m_WaitCoroutine);
+            }
+
+            if (m_EventTrigger != null)
+            {
+                UnityEngine.Object.Destroy(m_EventTrigger);
+            }
         }
     }
 }

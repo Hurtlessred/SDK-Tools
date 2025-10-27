@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 
 namespace SDKTools.Message
@@ -85,7 +84,7 @@ namespace SDKTools.Message
                     break;
 
                 case EValueType.Unit:
-                    sender.RegisterAsSender(m_MessageName, Unit.Default);
+                    sender.RegisterAsSender(m_MessageName, SDKTools.Unit.Default);
                     break;
             }
         }
@@ -119,7 +118,7 @@ namespace SDKTools.Message
                     break;
 
                 case EValueType.Unit:
-                    receiver.RegisterAsReceiver(m_MessageName, Unit.Default);
+                    receiver.RegisterAsReceiver(m_MessageName, SDKTools.Unit.Default);
                     break;
             }
         }

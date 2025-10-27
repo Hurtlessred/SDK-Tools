@@ -14,24 +14,24 @@ namespace SDKTools
 
     public interface IUIClickHandler
     {
-        IObservable<PointerEventData> OnClicked { get; }
+        event Action<PointerEventData> OnClicked;
 
-        IObservable<PointerEventData> OnSingleClicked { get; }
+        event Action<PointerEventData> OnSingleClicked;
 
-        IObservable<PointerEventData> OnDoubleClicked { get; }
+        event Action<PointerEventData> OnDoubleClicked;
     }
 
     public interface IUIHoverHandler
     {
         bool Hovered { get; }
 
-        IObservable<bool> OnHoverStart { get; }
-        IObservable<bool> OnHoverEnd { get; }
+        event Action OnHoverStart;
+        event Action OnHoverEnd;
 
         bool HoverInRect { get; }
 
-        IObservable<bool> OnHoverInRectEnter { get; }
-        IObservable<bool> OnHoverInRectExit { get; }
+        event Action OnHoverInRectEnter;
+        event Action OnHoverInRectExit;
 
         bool HandleEnabled { get; set; }
     }

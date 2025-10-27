@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,20 +9,44 @@ namespace SDKTools.Draw
         #region Inspector
 
         [Header(nameof(UniDrawUIGraph))]
-        [SerializeField, RangeReactiveProperty(1, 120)]
-        private IntReactiveProperty m_MaxCount = new IntReactiveProperty(30);
+        [SerializeField, Range(1, 120)]
+        private int m_MaxCount = 30;
 
-        public int MaxCount { get => m_MaxCount.Value; set => m_MaxCount.Value = value; }
+        public int MaxCount
+        {
+            get => m_MaxCount;
+            set
+            {
+                m_MaxCount = value;
+                m_ValueContainer.MaxValueCount = value;
+            }
+        }
 
         [SerializeField]
-        private BoolReactiveProperty m_ValuePerFrame = new BoolReactiveProperty(true);
+        private bool m_ValuePerFrame = true;
 
-        public bool ValuePerFrame { get => m_ValuePerFrame.Value; set => m_ValuePerFrame.Value = value; }
+        public bool ValuePerFrame
+        {
+            get => m_ValuePerFrame;
+            set
+            {
+                m_ValuePerFrame = value;
+                m_ValueContainer.ValuePerFrame = value;
+            }
+        }
 
         [SerializeField]
-        private BoolReactiveProperty m_KeepPreValue = new BoolReactiveProperty(true);
+        private bool m_KeepPreValue = true;
 
-        public bool KeepPreValue { get => m_KeepPreValue.Value; set => m_KeepPreValue.Value = value; }
+        public bool KeepPreValue
+        {
+            get => m_KeepPreValue;
+            set
+            {
+                m_KeepPreValue = value;
+                m_ValueContainer.KeepPreValue = value;
+            }
+        }
 
         [SerializeField]
         private float m_MaxValue = 1.0f;
@@ -112,10 +135,8 @@ namespace SDKTools.Draw
             base.Awake();
 
             m_ValueContainer = new GlaphValueContainer(MaxCount);
-
-            m_MaxCount.Subscribe(x => m_ValueContainer.MaxValueCount = x);
-            m_ValuePerFrame.Subscribe(x => m_ValueContainer.ValuePerFrame = x);
-            m_KeepPreValue.Subscribe(x => m_ValueContainer.KeepPreValue = x);
+            m_ValueContainer.ValuePerFrame = ValuePerFrame;
+            m_ValueContainer.KeepPreValue = KeepPreValue;
         }
 
         protected virtual void LateUpdate()

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UniRx;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -16,8 +15,6 @@ namespace SDKTools.Draw
 
 		private static List<GLLineData> s_Lines = new List<GLLineData>();
 		private static List<GLStrokeData> s_Strokes = new List<GLStrokeData>();
-
-		private static CompositeDisposable s_Disposables = new CompositeDisposable();
 
 		static UniDraw()
 		{
@@ -41,13 +38,13 @@ namespace SDKTools.Draw
 				LineMaterial.SetInt("_ZWrite", 0);
 			}
 
-			Observable.EveryEndOfFrame().Subscribe(_ => Clear()).AddTo(s_Disposables);
-			Observable.OnceApplicationQuit().Subscribe(_ => Destruct()).AddTo(s_Disposables);
+			Application.quitting += OnApplicationQuit;
 		}
 
-		private static void Destruct()
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void OnApplicationQuit()
 		{
-			s_Disposables.Dispose();
+			Application.quitting -= OnApplicationQuit;
 		}
 
 		internal static void RenderLine(Transform transform)
@@ -127,7 +124,7 @@ namespace SDKTools.Draw
 			GL.PopMatrix();
 		}
 
-		private static void Clear()
+		internal static void Clear()
 		{
 			foreach (var data in s_Strokes)
 			{

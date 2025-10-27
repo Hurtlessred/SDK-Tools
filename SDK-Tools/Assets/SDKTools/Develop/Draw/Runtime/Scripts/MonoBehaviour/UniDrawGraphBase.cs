@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 
 namespace SDKTools.Draw
@@ -10,14 +9,30 @@ namespace SDKTools.Draw
 
         [Header(nameof(UniDrawGraphBase))]
         [SerializeField]
-        private FloatReactiveProperty m_Hight = new FloatReactiveProperty(1.0f);
+        private float m_Hight = 1.0f;
 
-        public float Hight => m_Hight.Value;
+        public float Hight
+        {
+            get => m_Hight;
+            set
+            {
+                m_Hight = value;
+                GenerateFrameArray();
+            }
+        }
 
         [SerializeField]
-        private FloatReactiveProperty m_Width = new FloatReactiveProperty(1.0f);
+        private float m_Width = 1.0f;
 
-        public float Width => m_Width.Value;
+        public float Width
+        {
+            get => m_Width;
+            set
+            {
+                m_Width = value;
+                GenerateFrameArray();
+            }
+        }
 
         [SerializeField]
         private bool m_DrawFrame = true;
@@ -35,7 +50,7 @@ namespace SDKTools.Draw
 
         protected virtual void Awake()
         {
-            Observable.Merge(m_Hight, m_Width).Subscribe(_ => GenerateFrameArray());
+            GenerateFrameArray();
         }
 
         private void GenerateFrameArray()
