@@ -1,8 +1,8 @@
 using System;
+using System.Collections;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
-using Cysharp.Threading.Tasks;
 
 #if UNITY_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -108,15 +108,15 @@ namespace SDKTools.Popup
         {
             if (m_HandlerEnabled && !UniPopupItem.IsOpened && m_UIHoverHandler.HoverElapsed > Interval)
             {
-                OpenItemAsync().Forget();
+                StartCoroutine(OpenItemCoroutine());
             }
         }
 
-        private async UniTask OpenItemAsync()
+        private IEnumerator OpenItemCoroutine()
         {
             OnPopupOpening?.Invoke(UniPopupItem);
 
-            await UniTask.Yield();
+            yield return null;
 
             Vector2 position;
 
