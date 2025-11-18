@@ -100,7 +100,14 @@ namespace SDKTools
 
             if (m_EventTrigger != null)
             {
+                #if UNITY_EDITOR
+                if (Application.isPlaying)
+                    UnityEngine.Object.Destroy(m_EventTrigger);
+                else
+                    UnityEngine.Object.DestroyImmediate(m_EventTrigger);
+                #else
                 UnityEngine.Object.Destroy(m_EventTrigger);
+                #endif
             }
         }
 

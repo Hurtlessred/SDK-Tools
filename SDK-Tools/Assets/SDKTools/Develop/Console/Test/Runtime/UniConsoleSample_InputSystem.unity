@@ -453,6 +453,11 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8850873071813600409, guid: a7499636693b8d04db3e712c9b656e11,
+        type: 3}
+      propertyPath: m_Name
+      value: UniConsoleSampleCanvas
+      objectReference: {fileID: 0}
     - target: {fileID: 8850873071813600413, guid: a7499636693b8d04db3e712c9b656e11,
         type: 3}
       propertyPath: m_Pivot.x

@@ -206,7 +206,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a795367babb8a7c4e9a233f1d8bf8aeb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: '[slider] > float > text'
   m_ValueType: 1
   m_InputType: 2
   m_Text: {fileID: 8850873071108623520}
@@ -539,9 +539,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d2599869a0c6e45b83732ac75d4dd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: slider > int > [text]
   m_DirectionType: 1
-  m_ValueType: 1
+  m_ValueType: 2
   m_ItemType: 0
   m_Slider: {fileID: 8850873071357441813}
   m_ItemColor: {r: 0.76862746, g: 0.5019608, b: 0.76862746, a: 1}
@@ -976,7 +976,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a795367babb8a7c4e9a233f1d8bf8aeb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: '[button] > unit > text'
   m_ValueType: 4
   m_InputType: 1
   m_Text: {fileID: 8850873071848887953}
@@ -1085,7 +1085,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d2599869a0c6e45b83732ac75d4dd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: slider <> float <> [slider]
   m_DirectionType: 2
   m_ValueType: 1
   m_ItemType: 1
@@ -1232,7 +1232,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d2599869a0c6e45b83732ac75d4dd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: slider > float > [uiGraph]
   m_DirectionType: 1
   m_ValueType: 1
   m_ItemType: 2
@@ -1331,7 +1331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a795367babb8a7c4e9a233f1d8bf8aeb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: '[input field] > string > text'
   m_ValueType: 0
   m_InputType: 0
   m_Text: {fileID: 8850873071947361832}
@@ -1629,7 +1629,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d2599869a0c6e45b83732ac75d4dd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: slider < float < [slider]
   m_DirectionType: 0
   m_ValueType: 1
   m_ItemType: 1
@@ -2069,7 +2069,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a795367babb8a7c4e9a233f1d8bf8aeb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: '[color slider] > color > text'
   m_ValueType: 3
   m_InputType: 3
   m_Text: {fileID: 8850873072691054223}
@@ -2367,7 +2367,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d2599869a0c6e45b83732ac75d4dd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageName: message
+  m_MessageName: slider > float > [slider]
   m_DirectionType: 1
   m_ValueType: 1
   m_ItemType: 1
