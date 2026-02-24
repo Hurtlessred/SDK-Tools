@@ -9,10 +9,10 @@ namespace SDKTools.DataFlow
 	/// <summary>
 	/// FlowOutputの基底クラス
 	/// </summary>
-	/// <typeparam name="TValue">ハプティクス値の型</typeparam>
+	/// <typeparam name="TValue">値の型</typeparam>
 	public abstract class FlowOutputBase<TValue> : MonoBehaviour, IFlowOutput<TValue>
     {
-        // ISimpleRegisterable<IDataManager<TValue>>
+        // ISimpleRegisterable<IFlowManager<TValue>>
         /// <summary>
         /// registryに登録されたときに呼び出されます
         /// </summary>
@@ -36,7 +36,7 @@ namespace SDKTools.DataFlow
         /// </summary>
         public virtual void EndFrame() { }
 
-		// IFlowOutput<TKey, TValue>
+		// IFlowOutput<TValue>
 		public abstract void DistributeValues(IReadOnlyList<TValue> list);
     }
 }

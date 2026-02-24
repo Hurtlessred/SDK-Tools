@@ -53,7 +53,7 @@ namespace SDKTools.DataFlow
             return true;
         }
 
-        // ISimpleRegistry<IHapticOutput<TValue>>
+        // ISimpleRegistry<IFlowOutput<TValue>>
         bool ISimpleRegistry<IFlowOutput<TValue>>.RequestRegister(IFlowOutput<TValue> output)
         {
             m_ComponentList.Add(output);
@@ -70,7 +70,7 @@ namespace SDKTools.DataFlow
             return true;
         }
 
-        // ISimpleRegistry<IHapticDevice>
+        // ISimpleRegistry<IDataSource<TValue>>
         bool ISimpleRegistry<IDataSource<TValue>>.RequestRegister(IDataSource<TValue> source)
         {
             m_ComponentList.Add(source);
@@ -87,7 +87,7 @@ namespace SDKTools.DataFlow
             return true;
         }
 
-		// IHapticManager<TValue>
+		// IFlowManager<TValue>
 		IReadOnlyList<IFlowInput<TValue>> IFlowManager<TValue>.Inputs => m_InputList;
 		IReadOnlyList<IFlowOutput<TValue>> IFlowManager<TValue>.Outputs => m_OutputList;
 		IReadOnlyList<IDataSource<TValue>> IFlowManager<TValue>.Sources => m_SourceList;
@@ -98,15 +98,20 @@ namespace SDKTools.DataFlow
         private List<IManageableFlowInput<TValue>> m_InputList = new List<IManageableFlowInput<TValue>>();
         private List<IFlowOutput<TValue>> m_OutputList = new List<IFlowOutput<TValue>>();
         private List<IDataSource<TValue>> m_SourceList = new List<IDataSource<TValue>>();
+
         private ValueCollector m_ValueCollector = new ValueCollector();
 
-        // Unity
-        private void OnEnable()
+        protected bool TrySetInstance()
         {
-            FlowManagerSetter<TValue>.TrySetInstance(this);
+            return FlowManagerSetter<TValue>.TrySetInstance(this);
         }
 
-        private void FixedUpdate()
+		protected bool TryRemoveInstance()
+        {
+			return FlowManagerSetter<TValue>.TryRemoveInstance(this);
+        }
+
+		protected void UpdateFrame()
         {
             NotifyBegin(m_ComponentList);
 
@@ -114,11 +119,6 @@ namespace SDKTools.DataFlow
             DistributeValues(m_OutputList, m_ValueCollector);
 
             NotifyEnd(m_ComponentList);
-        }
-
-        private void OnDisable()
-        {
-            FlowManagerSetter<TValue>.TryRemoveInstance(this);
         }
 
         private void NotifyBegin(IReadOnlyList<IFlowComponent> list)
@@ -131,69 +131,38 @@ namespace SDKTools.DataFlow
             }
         }
 
-        private void CollectValues(IReadOnlyList<IManageableFlowInput<TValue>> inputs, ValueCollector collector)
-        {
-            collector.Clear();
+		private void CollectValues(IReadOnlyList<IManageableFlowInput<TValue>> inputs, ValueCollector collector)
+		{
+			collector.Clear();
 
-            foreach (var input in inputs)
-            {
-                if (input == null) { continue; }
+			for (int i = 0; i < inputs.Count; i++)
+			{
+				if (inputs[i] == null) { continue; }
 
-                input.ApproveAllRegistrationRequests();
+				inputs[i].ApproveAllRegistrationRequests();
 
-                for (int j = 0; j < input.Sources.Count; j++)
-                {
-                    if (input.Sources[j] == null) { continue; }
+				for (int j = 0; j < inputs[i].Sources.Count; j++)
+				{
+					if (inputs[i].Sources[j] == null) { continue; }
 
-                    input.Sources[j].CollectValues(input, collector);
-                }
+					inputs[i].Sources[j].CollectValues(inputs[i], collector);
+				}
 
-                input.ApproveAllUnregistrationRequests();
-            }
-        }
+				inputs[i].ApproveAllUnregistrationRequests();
+			}
+		}
 
-        private void DistributeValues(IReadOnlyList<IFlowOutput<TValue>> outputs, ValueCollector collector)
-        {
-            foreach (var output in outputs)
-            {
-                if (output == null) { continue; }
+		private void DistributeValues(IReadOnlyList<IFlowOutput<TValue>> outputs, ValueCollector collector)
+		{
+			for (int i = 0; i < outputs.Count; i++)
+			{
+				if (outputs[i] == null) { continue; }
 
-                output.DistributeValues(collector.List);
-            }
-        }
+				outputs[i].DistributeValues(collector.List);
+			}
+		}
 
-        //private void CollectValues(IReadOnlyList<IManageableFlowInput<TValue>> inputs, ValueCollector collector)
-        //{
-        //    collector.Clear();
-
-        //    for (int i = 0; i < inputs.Count; i++)
-        //    {
-        //        if (inputs[i] == null) { continue; }
-
-        //        inputs[i].ApproveAllRegistrationRequests();
-
-        //        for (int j = 0; j < inputs[i].Sources.Count; j++)
-        //        {
-        //            if (inputs[i].Sources[j] == null) { continue; }
-
-        //            inputs[i].Sources[j].CollectValues(inputs[i], collector);
-        //        }
-
-        //        inputs[i].ApproveAllUnregistrationRequests();
-        //    }
-        //}
-
-        //private void DistributeValues(IReadOnlyList<IFlowOutput<TValue>> outputs, ValueCollector collector)
-        //{
-        //    for (int i = 0; i < outputs.Count; i++)
-        //    {
-        //        if (outputs[i] == null) { continue; }
-
-        //        outputs[i].DistributeValues(collector.List);
-        //    }
-        //}
-
-        private void NotifyEnd(IReadOnlyList<IFlowComponent> list)
+		private void NotifyEnd(IReadOnlyList<IFlowComponent> list)
         {
             for (int i = 0; i < list.Count; i++)
             {

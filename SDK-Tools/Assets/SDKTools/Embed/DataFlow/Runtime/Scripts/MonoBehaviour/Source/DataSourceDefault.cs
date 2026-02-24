@@ -7,12 +7,12 @@ using UnityEngine.Events;
 namespace SDKTools.DataFlow
 {
     /// <summary>
-    /// HapticSourceのデフォルト実装クラス
+    /// DataSourceのデフォルト実装クラス
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public abstract class DataSourceDefault<TValue> : DataSourceBase<TValue>, FlowManagerGetter<TValue>.IObserver
     {
-        // HapticManagerGetter.IObserver
+        // FlowManagerGetter<TValue>.IObserver
         void StaticHolder<IFlowManager<TValue>>.IObserver.InstanceRegistered(IFlowManager<TValue> instance)
         {
             if (!instance.RequestRegister(this))
@@ -41,20 +41,20 @@ namespace SDKTools.DataFlow
         private List<IFlowInput<TValue>> m_OnRegisterInput = new List<IFlowInput<TValue>>();
         private List<IFlowInput<TValue>> m_OnUnregisterInput = new List<IFlowInput<TValue>>();
 
-        /// <summary>登録されている(registerer, HapticInput)のペアリストを取得します</summary>
+        /// <summary>登録されている(registerer, FlowInput)のペアリストを取得します</summary>
         protected IReadOnlyList<(IRegisterer, IFlowInput<TValue>)> RegisteredEvent => m_RegisteredPair;
 
-        /// <summary>このframeで登録された(registerer, HapticInput)のペアリストを取得します</summary>
+        /// <summary>このframeで登録された(registerer, FlowInput)のペアリストを取得します</summary>
         protected IReadOnlyList<(IRegisterer, IFlowInput<TValue>)> OnRegisterEvent => m_OnRegisterPair;
-        /// <summary>このframeで登録解除された(registerer, HapticInput)のペアリストを取得します</summary>
+        /// <summary>このframeで登録解除された(registerer, FlowInput)のペアリストを取得します</summary>
         protected IReadOnlyList<(IRegisterer, IFlowInput<TValue>)> OnUnregisterEvent => m_OnUnregisterPair;
 
-        /// <summary>登録されているHapticInputのリストを取得します</summary>
+        /// <summary>登録されているFlowInputのリストを取得します</summary>
         protected IReadOnlyList<IFlowInput<TValue>> RegisteredInput => m_RegisteredInput;
 
-        /// <summary>このframeで登録されたHapticInputのリストを取得します</summary>
+        /// <summary>このframeで登録されたFlowInputのリストを取得します</summary>
         protected IReadOnlyList<IFlowInput<TValue>> OnRegisterInput => m_OnRegisterInput;
-        /// <summary>このframeで登録解除されたHapticInputのリストを取得します</summary>
+        /// <summary>このframeで登録解除されたFlowInputのリストを取得します</summary>
         protected IReadOnlyList<IFlowInput<TValue>> OnUnregisterInput => m_OnUnregisterInput;
 
         // Method
@@ -155,7 +155,7 @@ namespace SDKTools.DataFlow
         }
 
         /// <summary>
-        /// HapticManagerへの登録を行います
+        /// FlowManagerへの登録を行います
         /// </summary>
         protected void RegisterDefault()
         {
@@ -163,7 +163,7 @@ namespace SDKTools.DataFlow
         }
 
         /// <summary>
-        /// HapticManagerからの登録解除を行います
+        /// FlowManagerからの登録解除を行います
         /// </summary>
         protected void UnregisterDefault()
         {

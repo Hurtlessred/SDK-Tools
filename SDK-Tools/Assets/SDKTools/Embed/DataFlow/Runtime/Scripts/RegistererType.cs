@@ -48,7 +48,7 @@ namespace SDKTools.DataFlow
         /// <summary>
         /// Colliderに関連付けられたFlowInputの取得を試みます
         /// </summary>
-        /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+        /// <typeparam name="TValue">値の型</typeparam>
         /// <param name="collider">検索するCollider</param>
         /// <param name="input">取得したFlowInput</param>
         /// <returns>inputが見つかった場合はtrue、それ以外はfalse</returns>
@@ -62,10 +62,10 @@ namespace SDKTools.DataFlow
         private static Dictionary<Collider, IDataSource<TValue>> m_DataSourceDictionary = new Dictionary<Collider, IDataSource<TValue>>();
 
         /// <summary>
-        /// ColliderにFlowInputを登録します
+        /// ColliderにDataSourceを登録します
         /// </summary>
         /// <param name="collider">登録するCollider</param>
-        /// <param name="source">関連付けるFlowInput</param>
+        /// <param name="source">関連付けるDataSource</param>
         public static void RegisterSource(Collider collider, IDataSource<TValue> source)
         {
             if (!m_DataSourceDictionary.ContainsKey(collider))
@@ -75,7 +75,7 @@ namespace SDKTools.DataFlow
         }
 
         /// <summary>
-        /// ColliderからFlowInputの登録を解除します
+        /// ColliderからDataSourceの登録を解除します
         /// </summary>
         /// <param name="collider">登録解除するCollider</param>
         public static void UnregisterSource(Collider collider)
@@ -89,9 +89,9 @@ namespace SDKTools.DataFlow
         /// <summary>
         /// Colliderに関連付けられたFlowInputの取得を試みます
         /// </summary>
-        /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+        /// <typeparam name="TValue">値の型</typeparam>
         /// <param name="collider">検索するCollider</param>
-        /// <param name="source">取得したFlowInput</param>
+        /// <param name="source">取得したDataSource</param>
         /// <returns>inputが見つかった場合はtrue、それ以外はfalse</returns>
         public static bool TryGetSource(Collider collider, out IDataSource<TValue> source)
         {

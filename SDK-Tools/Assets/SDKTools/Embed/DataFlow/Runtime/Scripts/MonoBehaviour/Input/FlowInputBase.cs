@@ -9,10 +9,10 @@ namespace SDKTools.DataFlow
     /// <summary>
     /// FlowInputの基底クラス
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public abstract class FlowInputBase<TValue> : MonoBehaviour, IManageableFlowInput<TValue>
     {
-        // ISimpleRegisterable<IDataManager<TKey, TValue>>
+        // ISimpleRegisterable<IFlowManager<TValue>>
         /// <summary>
         /// registryに登録されたときに呼び出されます
         /// </summary>

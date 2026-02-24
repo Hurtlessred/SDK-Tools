@@ -9,7 +9,7 @@ namespace SDKTools.DataFlow
 {
     // FlowManager
     /// <summary>
-    /// ハプティクスシステムの中央管理を行うインターフェース
+    /// データフローの中央管理を行うインターフェース
     /// </summary>
     public interface IFlowManager<TValue> : ISimpleRegistry<IManageableFlowInput<TValue>>, ISimpleRegistry<IFlowOutput<TValue>>, ISimpleRegistry<IDataSource<TValue>>
     {
@@ -19,9 +19,9 @@ namespace SDKTools.DataFlow
     }
 
     /// <summary>
-    /// ハプティクス値を収集するcollectorのインターフェース
+    /// データ値を収集するcollectorのインターフェース
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public interface IValueCollector<TValue>
     {
         /// <summary>
@@ -32,7 +32,7 @@ namespace SDKTools.DataFlow
     }
 
     /// <summary>
-    /// HapticComponentの基本インターフェース
+    /// FlowComponentの基本インターフェース
     /// </summary>
     public interface IFlowComponent
     {
@@ -49,9 +49,9 @@ namespace SDKTools.DataFlow
 
 	// FlowInput
 	/// <summary>
-	/// 型パラメータを持つHapticInputのインターフェース
+	/// FlowInputのインターフェース
 	/// </summary>
-	/// <typeparam name="TValue">ハプティクス値の型</typeparam>
+	/// <typeparam name="TValue">値の型</typeparam>
 	public interface IFlowInput<TValue> : IFlowComponent, ISimpleRegisterable<IFlowManager<TValue>>, IManagedRegistry<IDataSource<TValue>>
     {
         /// <summary>
@@ -61,9 +61,9 @@ namespace SDKTools.DataFlow
     }
 
     /// <summary>
-    /// 管理可能なHapticInputのインターフェース
+    /// 管理可能なFlowInputのインターフェース
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public interface IManageableFlowInput<TValue> : IFlowInput<TValue>, IManageableRegistry
     {
 
@@ -71,9 +71,9 @@ namespace SDKTools.DataFlow
 
     // FlowOutput
     /// <summary>
-    /// 型パラメータを持つHapticOutputのインターフェース
+    /// FlowOutputのインターフェース
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public interface IFlowOutput<TValue> : IFlowComponent, ISimpleRegisterable<IFlowManager<TValue>>
     {
         /// <summary>
@@ -85,13 +85,13 @@ namespace SDKTools.DataFlow
     
     // DataSource
     /// <summary>
-    /// 型パラメータを持つHapticSourceのインターフェース
+    /// DataSourceのインターフェース
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public interface IDataSource<TValue> : IFlowComponent, ISimpleRegisterable<IFlowManager<TValue>>, IManagedRegisterable<IFlowInput<TValue>>
     {
         /// <summary>
-        /// ハプティクス値を収集してcollectorに追加します
+        /// データ値を収集してcollectorに追加します
         /// </summary>
         /// <param name="input">input</param>
         /// <param name="collector">collectorインスタンス</param>

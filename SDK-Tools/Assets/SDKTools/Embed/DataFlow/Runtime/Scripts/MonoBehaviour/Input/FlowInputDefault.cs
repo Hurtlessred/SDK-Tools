@@ -8,7 +8,7 @@ namespace SDKTools.DataFlow
     /// <summary>
     /// DataInputのデフォルト実装クラス
     /// </summary>
-    /// <typeparam name="TValue">ハプティクス値の型</typeparam>
+    /// <typeparam name="TValue">値の型</typeparam>
     public abstract class FlowInputDefault<TValue> : FlowInputBase<TValue>, FlowManagerGetter<TValue>.IObserver
     {
         // IManagedRegistry<IDataSource<TValue>>
@@ -17,7 +17,7 @@ namespace SDKTools.DataFlow
         {
             var registration = (registerer, source);
 
-            if (m_HapticSourceRequestRegisterList.Contains(registration) || m_HapticSourceRegisteredList.Contains(registration)) { return false; }
+            if (m_SourceRequestRegisterList.Contains(registration) || m_SourceRegisteredList.Contains(registration)) { return false; }
 
             if (!source.OnRegistering(registerer, this))
             {
@@ -25,7 +25,7 @@ namespace SDKTools.DataFlow
                 return false;
             }
 
-            m_HapticSourceRequestRegisterList.Add(registration);
+            m_SourceRequestRegisterList.Add(registration);
             return true;
         }
 
@@ -34,7 +34,7 @@ namespace SDKTools.DataFlow
         {
             var unregistration = (registerer, source);
 
-            if (m_HapticSourceRequestUnregisterList.Contains(unregistration) || !m_HapticSourceRegisteredList.Contains(unregistration)) { return false; }
+            if (m_SourceRequestUnregisterList.Contains(unregistration) || !m_SourceRegisteredList.Contains(unregistration)) { return false; }
 
             if (!source.OnUnregistering(registerer, this))
             {
@@ -42,7 +42,7 @@ namespace SDKTools.DataFlow
                 return false;
             }
 
-            m_HapticSourceRequestUnregisterList.Add(unregistration);
+            m_SourceRequestUnregisterList.Add(unregistration);
             return true;
         }
 
@@ -50,19 +50,19 @@ namespace SDKTools.DataFlow
         /// <inheritdoc/>
         public override void ApproveAllRegistrationRequests()
         {
-            if (m_HapticSourceRequestRegisterList.Count == 0) { return; }
+            if (m_SourceRequestRegisterList.Count == 0) { return; }
 
-            for (int i = 0; i < m_HapticSourceRequestRegisterList.Count; i++)
+            for (int i = 0; i < m_SourceRequestRegisterList.Count; i++)
             {
-                var registration = m_HapticSourceRequestRegisterList[i];
+                var registration = m_SourceRequestRegisterList[i];
 
                 (var registerer, var source) = registration;
 
-                m_HapticSourceRegisteredList.Add(registration);
+                m_SourceRegisteredList.Add(registration);
                 source.OnRegistered(registerer, this);
             }
 
-            m_HapticSourceRequestRegisterList.Clear();
+            m_SourceRequestRegisterList.Clear();
 
             RefreshSourceList();
         }
@@ -70,7 +70,7 @@ namespace SDKTools.DataFlow
         /// <inheritdoc/>
         public override void RejectAllRegistrationRequests()
         {
-            m_HapticSourceRequestRegisterList.Clear();
+            m_SourceRequestRegisterList.Clear();
 
             Debug.LogWarning($"[{name}] {nameof(RequestRegister)} rejected at manager", this);
         }
@@ -78,19 +78,19 @@ namespace SDKTools.DataFlow
         /// <inheritdoc/>
         public override void ApproveAllUnregistrationRequests()
         {
-            if (m_HapticSourceRequestUnregisterList.Count == 0) { return; }
+            if (m_SourceRequestUnregisterList.Count == 0) { return; }
 
-            for (int i = 0; i < m_HapticSourceRequestUnregisterList.Count; i++)
+            for (int i = 0; i < m_SourceRequestUnregisterList.Count; i++)
             {
-                var unregistration = m_HapticSourceRequestUnregisterList[i];
+                var unregistration = m_SourceRequestUnregisterList[i];
 
                 (var registerer, var source) = unregistration;
 
-                m_HapticSourceRegisteredList.Remove(unregistration);
+                m_SourceRegisteredList.Remove(unregistration);
                 source.OnUnregistered(registerer, this);
             }
 
-            m_HapticSourceRequestUnregisterList.Clear();
+            m_SourceRequestUnregisterList.Clear();
 
             RefreshSourceList();
         }
@@ -98,15 +98,15 @@ namespace SDKTools.DataFlow
         /// <inheritdoc/>
         public override void RejectAllUnregistrationRequests()
         {
-            m_HapticSourceRequestUnregisterList.Clear();
+            m_SourceRequestUnregisterList.Clear();
 
             Debug.LogWarning($"[{name}] {nameof(RequestUnregister)} rejected at manager", this);
         }
 
-        // IHapticInput<TValue>
-        public override IReadOnlyList<IDataSource<TValue>> Sources => m_HapticSourceList;
+        // IFlowInput<TValue>
+        public override IReadOnlyList<IDataSource<TValue>> Sources => m_DataSourceList;
 
-        // HapticManagerGetter<TValue>.IObserver
+        // FlowManagerGetter<TValue>.IObserver
         void StaticHolder<IFlowManager<TValue>>.IObserver.InstanceRegistered(IFlowManager<TValue> instance)
         {
             if (!instance.RequestRegister(this))
@@ -124,24 +124,24 @@ namespace SDKTools.DataFlow
         }
 
         // Member
-        private List<(IRegisterer, IDataSource<TValue>)> m_HapticSourceRequestRegisterList = new List<(IRegisterer, IDataSource<TValue>)>();
-        private List<(IRegisterer, IDataSource<TValue>)> m_HapticSourceRequestUnregisterList = new List<(IRegisterer, IDataSource<TValue>)>();
+        private List<(IRegisterer, IDataSource<TValue>)> m_SourceRequestRegisterList = new List<(IRegisterer, IDataSource<TValue>)>();
+        private List<(IRegisterer, IDataSource<TValue>)> m_SourceRequestUnregisterList = new List<(IRegisterer, IDataSource<TValue>)>();
 
-        private List<(IRegisterer, IDataSource<TValue>)> m_HapticSourceRegisteredList = new List<(IRegisterer, IDataSource<TValue>)>();
-        private List<IDataSource<TValue>> m_HapticSourceList = new List<IDataSource<TValue>>();
+        private List<(IRegisterer, IDataSource<TValue>)> m_SourceRegisteredList = new List<(IRegisterer, IDataSource<TValue>)>();
+        private List<IDataSource<TValue>> m_DataSourceList = new List<IDataSource<TValue>>();
 
         // Method
         private void RefreshSourceList()
         {
-            m_HapticSourceList.Clear();
+            m_DataSourceList.Clear();
 
-            for (int i = 0; i < m_HapticSourceRegisteredList.Count; i++)
+            for (int i = 0; i < m_SourceRegisteredList.Count; i++)
             {
-                var target = m_HapticSourceRegisteredList[i].Item2;
+                var target = m_SourceRegisteredList[i].Item2;
 
-                if (!m_HapticSourceList.Contains(target))
+                if (!m_DataSourceList.Contains(target))
                 {
-                    m_HapticSourceList.Add(target);
+                    m_DataSourceList.Add(target);
                 }
             }
         }

@@ -8,7 +8,7 @@ namespace SDKTools.DataFlow
 	/// <summary>
 	/// DataSourceの基底クラス
 	/// </summary>
-	/// <typeparam name="TValue">ハプティクス値の型</typeparam>
+	/// <typeparam name="TValue">値の型</typeparam>
 	public abstract class DataSourceBase<TValue> : MonoBehaviour, IDataSource<TValue>
     {
 		// ISimpleRegisterable<IFlowManager<TValue>>
@@ -64,7 +64,7 @@ namespace SDKTools.DataFlow
 
         // IDataSource<TValue>
         /// <summary>
-        /// ハプティクス値を収集してcollectorに追加します
+        /// データ値を収集してcollectorに追加します
         /// </summary>
         /// <param name="input">値の収集元となるFlowInput</param>
         /// <param name="collector">値を追加するcollector</param>
