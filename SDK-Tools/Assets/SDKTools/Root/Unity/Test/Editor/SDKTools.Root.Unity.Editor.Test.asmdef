@@ -1,0 +1,25 @@
+{
+    "name": "SDKTools.Root.Unity.Editor.Test",
+    "rootNamespace": "SDKTools.Tests",
+    "references": [
+        "GUID:5bdfa797da560594994d937db3c3fb2f",
+        "GUID:4523a87dd68700644b9732d7f5eb6e44",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "GUID:c677da8785378ef4a8b7759c575537d9",
+        "GUID:f17964f8785b2f84b8df351a3f4668d2"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

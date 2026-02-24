@@ -1,0 +1,22 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SDKTools
+{
+    public class #SCRIPTNAME# : MonoBehaviour
+    {
+        #region Inspector
+
+        [Header(nameof(#SCRIPTNAME#))]
+        [SerializeField]
+        private string m_XXX = default;
+
+        #endregion Inspector
+
+        private void Awake()
+        {
+
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "name": "SDKTools.Develop.Message",
+    "rootNamespace": "",
+    "references": [
+        "GUID:5bdfa797da560594994d937db3c3fb2f",
+        "GUID:4523a87dd68700644b9732d7f5eb6e44",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

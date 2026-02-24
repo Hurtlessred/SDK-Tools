@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using SDKTools.Extensions;
+
+#if UNITY_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace SDKTools
+{
+    public class UniEventSystemInstance : MonoBehaviour, IUniEventSystem
+    {
+        #region Inspector
+
+        [SerializeField]
+        private EventSystem m_EventSystem = default;
+
+        public EventSystem EventSystem => m_EventSystem;
+
+        [SerializeField]
+        private RectTransform m_RectWindow = default;
+
+        [SerializeField, ReadOnly]
+        private GameObject m_SelectedGameObject = default;
+
+        #endregion
+
+        private List<RaycastResult> m_RaycastResults = new List<RaycastResult>();
+
+        private PointerEventData m_Data;
+        private bool m_Done = false;
+
+        [SerializeField, ReadOnly]
+        private Vector2 m_CursolPositionLocal = default;
+
+        [SerializeField, ReadOnly]
+        private bool m_CursolPositionIsInside = false;
+
+        protected virtual void Awake()
+        {
+            if (m_EventSystem == null)
+            {
+                m_EventSystem = EventSystem.current;
+            }
+
+            m_Data = new PointerEventData(m_EventSystem);
+        }
+
+        private void OnEnable()
+        {
+			UniEventSystem.TrySetInstance(this);
+        }
+
+		private void OnDisable()
+        {
+			UniEventSystem.TryRemoveInstance(this);
+        }
+
+		private void Update()
+        {
+            m_SelectedGameObject = m_EventSystem.currentSelectedGameObject;
+        }
+
+		private void LateUpdate()
+        {
+            m_Done = false;
+        }
+
+		private void Raycast()
+        {
+            Vector2 position;
+
+#if UNITY_INPUT_SYSTEM
+            if (Mouse.current != null)
+            {
+                position = Mouse.current.position.ReadValue();
+            }
+            else
+            {
+                throw new InvalidOperationException();
+            }
+#else
+            position = Input.mousePosition;
+#endif
+
+            m_Data.position = position;
+            m_CursolPositionLocal = m_RectWindow.InverseTransformPoint(position);
+            m_CursolPositionIsInside = m_RectWindow.rect.Contains(m_CursolPositionLocal);
+
+            m_EventSystem.RaycastAll(m_Data, m_RaycastResults);
+        }
+
+        protected void RaycastOnce()
+        {
+            if (m_Done) { return; }
+
+            Raycast();
+            m_Done = true;
+        }
+
+        public IReadOnlyList<RaycastResult> UpdateRaycastData()
+        {
+            RaycastOnce();
+
+            return m_RaycastResults;
+        }
+
+        public bool CheckCursolPositionIsInside()
+        {
+            RaycastOnce();
+
+            return m_CursolPositionIsInside;
+        }
+    }
+}
