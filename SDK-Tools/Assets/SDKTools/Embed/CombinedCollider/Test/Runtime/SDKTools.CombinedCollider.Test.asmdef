@@ -1,0 +1,16 @@
+{
+    "name": "SDKTools.CombinedCollider.Test",
+    "rootNamespace": "",
+    "references": [
+        "GUID:39ab557a2e9900a4eb8217ac2e6e3f65"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
