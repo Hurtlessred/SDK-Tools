@@ -1,13 +1,12 @@
 using SDKTools.Popup;
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace SDKTools.Tooltip
 {
     public static class UniTooltipItem
     {
-        public interface IObserver : StaticHolder<IUniPopupTextItem>.IObserver { }
+        public interface IObserver : StaticHolder<IUniPopupTextItem>.IObserver
+        { }
 
         public static bool HasInstance => StaticHolder<IUniPopupTextItem>.HasInstance;
 

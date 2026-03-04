@@ -1,11 +1,9 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace SDKTools.Popup
 {
-	public class UniPopupClickHandler : UniPopupClickHandlerBase<IUniPopupItem>
+    public class UniPopupClickHandler : UniPopupClickHandlerBase<IUniPopupItem>
     {
         #region Inspector
 
@@ -39,7 +37,7 @@ namespace SDKTools.Popup
 
         private void OnEnable()
         {
-            Initialize();        
+            Initialize();
         }
 
         private void OnDisable()

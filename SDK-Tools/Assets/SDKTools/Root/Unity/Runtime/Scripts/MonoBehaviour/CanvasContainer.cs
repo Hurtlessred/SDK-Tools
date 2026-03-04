@@ -1,10 +1,6 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Serialization;
-using UnityEngine.UI;
 
 namespace SDKTools
 {
@@ -22,7 +18,7 @@ namespace SDKTools
 
         public CanvasGroup CanvasGroup => m_CanvasGroup;
 
-        #endregion
+        #endregion Inspector
 
         public bool CanvasEnabled => m_Canvas.enabled;
 
@@ -32,20 +28,20 @@ namespace SDKTools
         {
             base.Start();
 
-			SetEnable(CanvasEnabled);
+            SetEnable(CanvasEnabled);
         }
 
         public void SetEnable(bool enable)
         {
-			if (m_Canvas != null)
-			{
-				m_Canvas.enabled = enable;
-			}
+            if (m_Canvas != null)
+            {
+                m_Canvas.enabled = enable;
+            }
 
-			if (m_CanvasGroup != null)
-			{
-				m_CanvasGroup.blocksRaycasts = enable;
-			}
+            if (m_CanvasGroup != null)
+            {
+                m_CanvasGroup.blocksRaycasts = enable;
+            }
 
             OnCanvasEnabledChanged?.Invoke(CanvasEnabled);
         }

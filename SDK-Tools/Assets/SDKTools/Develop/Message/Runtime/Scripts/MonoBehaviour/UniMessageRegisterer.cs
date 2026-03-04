@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace SDKTools.Message
@@ -20,7 +18,6 @@ namespace SDKTools.Message
             Bool,
             Unit,
         }
-
 
         #region Inspector
 

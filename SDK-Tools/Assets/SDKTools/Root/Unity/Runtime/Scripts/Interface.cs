@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace SDKTools
@@ -26,11 +25,13 @@ namespace SDKTools
         bool Hovered { get; }
 
         event Action OnHoverStart;
+
         event Action OnHoverEnd;
 
         bool HoverInRect { get; }
 
         event Action OnHoverInRectEnter;
+
         event Action OnHoverInRectExit;
 
         bool HandleEnabled { get; set; }

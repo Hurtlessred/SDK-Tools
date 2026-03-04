@@ -1,16 +1,14 @@
-using System;
-using System.Collections.Generic;
+using SDKTools.Message;
 using System.Collections.Concurrent;
 using UnityEngine;
-using SDKTools.Message;
 
 namespace SDKTools.Develop
 {
     public sealed class UniConsoleScrollList : MonoBehaviour, IUniConsole
     {
-		#region Inspector
+        #region Inspector
 
-		[Header(nameof(UniConsoleScrollList))]
+        [Header(nameof(UniConsoleScrollList))]
         [SerializeField]
         private RectTransform m_ContentTarget = default;
 
@@ -38,48 +36,48 @@ namespace SDKTools.Develop
 
         private ConcurrentDictionary<string, IUniConsoleItem> m_DefaultItems = new ConcurrentDictionary<string, IUniConsoleItem>();
 
-		public bool RequestRegister(string name, IUniConsoleItem item)
-		{
-			if (m_DefaultItems.ContainsKey(name)) { return false; }
-
-			if (m_DefaultItems.TryAdd(name, item))
-			{
-				item.OnRegistered(name, this);
-				return true;
-			}
-			else
-			{
-				Debug.LogWarning($"Fail to add item to {nameof(m_DefaultItems)}", this);
-				return false;
-			}
-		}
-
-		public bool RequestUnregister(string name, IUniConsoleItem item)
-		{
-			if (!m_DefaultItems.ContainsKey(name)) { return false; }
-
-			if (m_DefaultItems[name] != item) { return false; }
-
-			if (m_DefaultItems.TryRemove(name, out var removed))
-			{
-				removed.OnUnregistered(name, this);
-				return true;
-			}
-			else
-			{
-				return false;
-			}
-		}
-
-		private void OnEnable()
+        public bool RequestRegister(string name, IUniConsoleItem item)
         {
-			StaticHolder<IUniConsole>.TrySetInstance(this);
+            if (m_DefaultItems.ContainsKey(name)) { return false; }
+
+            if (m_DefaultItems.TryAdd(name, item))
+            {
+                item.OnRegistered(name, this);
+                return true;
+            }
+            else
+            {
+                Debug.LogWarning($"Fail to add item to {nameof(m_DefaultItems)}", this);
+                return false;
+            }
+        }
+
+        public bool RequestUnregister(string name, IUniConsoleItem item)
+        {
+            if (!m_DefaultItems.ContainsKey(name)) { return false; }
+
+            if (m_DefaultItems[name] != item) { return false; }
+
+            if (m_DefaultItems.TryRemove(name, out var removed))
+            {
+                removed.OnUnregistered(name, this);
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            StaticHolder<IUniConsole>.TrySetInstance(this);
         }
 
         private void OnDisable()
         {
-			StaticHolder<IUniConsole>.TryRemoveInstance(this);
-		}
+            StaticHolder<IUniConsole>.TryRemoveInstance(this);
+        }
 
         // Output
         public ConsoleOutput<TData> GetOutput<TData>(string name, TData value)
@@ -109,13 +107,13 @@ namespace SDKTools.Develop
         private ConsoleOutput<TData> RegisterOutputDefault<TData>(string name, TData value)
         {
             if (m_DefaultItems.TryGetValue(name, out var output))
-            { 
+            {
                 return new ConsoleOutput<TData>(output, GetEventWriter<TData>(name));
             }
 
             ConsoleOutput<TData> result;
 
-            switch(value)
+            switch (value)
             {
                 case string x:
                     result = RegisterOutputText(name, value, UniConsoleCustoms.Text.Default);
@@ -126,7 +124,7 @@ namespace SDKTools.Develop
                     break;
             }
 
-			RequestRegister(name, result.Item);
+            RequestRegister(name, result.Item);
 
             return result;
         }
@@ -196,7 +194,7 @@ namespace SDKTools.Develop
             ConsoleInput<TData> result;
 
             // [Todo] Correspond to more data type variation
-            switch(value)
+            switch (value)
             {
                 case string x:
                     result = RegisterInputInputField(name, value, new UniConsoleCustoms.InputField());
@@ -211,7 +209,7 @@ namespace SDKTools.Develop
                     break;
             }
 
-			RequestRegister(name, result.Item);
+            RequestRegister(name, result.Item);
 
             return result;
         }
@@ -302,7 +300,7 @@ namespace SDKTools.Develop
                     break;
             }
 
-			RequestRegister(name, result.Item);
+            RequestRegister(name, result.Item);
 
             return result;
         }
@@ -348,5 +346,5 @@ namespace SDKTools.Develop
         {
             MessageCache.SendMessage(name, value);
         }
-	}
+    }
 }

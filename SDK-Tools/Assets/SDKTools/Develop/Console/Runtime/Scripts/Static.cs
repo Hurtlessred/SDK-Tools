@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace SDKTools.Develop
 {
     public static class UniConsole
     {
-        public interface IObserver : StaticHolder<IUniConsole>.IObserver { }
+        public interface IObserver : StaticHolder<IUniConsole>.IObserver
+        { }
 
         public static bool HasInstance => StaticHolder<IUniConsole>.HasInstance;
 

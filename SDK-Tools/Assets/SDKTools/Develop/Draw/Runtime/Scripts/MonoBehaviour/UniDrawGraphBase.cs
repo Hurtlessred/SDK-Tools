@@ -42,7 +42,8 @@ namespace SDKTools.Draw
 
         #endregion Inspector
 
-        protected float HightHarf { get { return Hight / 2; } }
+        protected float HightHarf
+        { get { return Hight / 2; } }
 
         private Vector3[] m_Frame;
 

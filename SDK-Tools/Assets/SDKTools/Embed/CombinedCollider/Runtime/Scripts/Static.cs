@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using UnityEngine;
-
-
 namespace SDKTools.CombinedCollider
 {
     /// <summary>
@@ -47,7 +42,8 @@ namespace SDKTools.CombinedCollider
         /// <summary>
         /// CombinedColliderManagerの変更を監視するObserverインターフェース
         /// </summary>
-        public interface IObserver : StaticHolder<ICombinedColliderManager>.IObserver { }
+        public interface IObserver : StaticHolder<ICombinedColliderManager>.IObserver
+        { }
 
         /// <summary>
         /// CombinedColliderManagerのinstanceの取得を試みます

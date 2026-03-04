@@ -1,8 +1,5 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SDKTools.Popup
@@ -18,7 +15,7 @@ namespace SDKTools.Popup
 
         public abstract bool CloseWhenClickOnOutside { get; }
 
-        #endregion
+        #endregion abstract
 
         public event Action<TPopup> OnPopupOpening;
 
@@ -76,12 +73,12 @@ namespace SDKTools.Popup
 
         private bool CheckClickOnOutside()
         {
-			if (!UniEventSystem.TryGetInstance(out var system))
-			{
-				return false;
-			}
+            if (!UniEventSystemGetter.TryGetInstance(out var system))
+            {
+                return false;
+            }
 
-			var results = system.UpdateRaycastData();
+            var results = system.UpdateRaycastData();
 
             if (results.Count == 0) { return true; }
 
@@ -96,7 +93,7 @@ namespace SDKTools.Popup
         }
 
         public virtual void OnHandleLost(IUniPopupItem item)
-        {            
+        {
         }
     }
 }

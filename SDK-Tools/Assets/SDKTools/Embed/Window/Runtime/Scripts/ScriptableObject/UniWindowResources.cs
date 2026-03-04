@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace SDKTools.Window
@@ -19,6 +17,6 @@ namespace SDKTools.Window
 
         public CursorSet CursorSet => m_CursorSet;
 
-        #endregion
+        #endregion Inspector
     }
 }

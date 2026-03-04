@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -146,12 +145,12 @@ namespace SDKTools.Popup
 
             Vector2 localPoint = m_PopupLimitation.InverseTransformPoint(position);
             Rect rect = m_PopupLimitation.rect;
-                        
+
             Vector2 pivot = PopupRectTransform.pivot;
             Vector2 diagonal = PopupRectTransform.rect.size; // * new Vector2(1,-1);
 
             // Debug.Log($"Pointed : Point [{position}] / Rect[{rect}] / Pivot[{pivot}] / Diagonal[{diagonal}]");
-            
+
             localPoint.x = Mathf.Clamp(localPoint.x, rect.x + diagonal.x * pivot.x, rect.x + rect.size.x - diagonal.x * (1 - pivot.x));
             localPoint.y = Mathf.Clamp(localPoint.y, rect.y + diagonal.y * pivot.y, rect.y + rect.size.y - diagonal.y * (1 - pivot.y));
 

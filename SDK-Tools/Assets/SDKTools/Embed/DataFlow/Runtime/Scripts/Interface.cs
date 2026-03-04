@@ -1,9 +1,4 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
-
 
 namespace SDKTools.DataFlow
 {
@@ -14,8 +9,8 @@ namespace SDKTools.DataFlow
     public interface IFlowManager<TValue> : ISimpleRegistry<IManageableFlowInput<TValue>>, ISimpleRegistry<IFlowOutput<TValue>>, ISimpleRegistry<IDataSource<TValue>>
     {
         IReadOnlyList<IFlowInput<TValue>> Inputs { get; }
-		IReadOnlyList<IFlowOutput<TValue>> Outputs { get; }
-		IReadOnlyList<IDataSource<TValue>> Sources { get; }
+        IReadOnlyList<IFlowOutput<TValue>> Outputs { get; }
+        IReadOnlyList<IDataSource<TValue>> Sources { get; }
     }
 
     /// <summary>
@@ -47,12 +42,12 @@ namespace SDKTools.DataFlow
         void EndFrame();
     }
 
-	// FlowInput
-	/// <summary>
-	/// FlowInputのインターフェース
-	/// </summary>
-	/// <typeparam name="TValue">値の型</typeparam>
-	public interface IFlowInput<TValue> : IFlowComponent, ISimpleRegisterable<IFlowManager<TValue>>, IManagedRegistry<IDataSource<TValue>>
+    // FlowInput
+    /// <summary>
+    /// FlowInputのインターフェース
+    /// </summary>
+    /// <typeparam name="TValue">値の型</typeparam>
+    public interface IFlowInput<TValue> : IFlowComponent, ISimpleRegisterable<IFlowManager<TValue>>, IManagedRegistry<IDataSource<TValue>>
     {
         /// <summary>
         /// このinputに登録されているsourceのリストを取得します
@@ -66,7 +61,6 @@ namespace SDKTools.DataFlow
     /// <typeparam name="TValue">値の型</typeparam>
     public interface IManageableFlowInput<TValue> : IFlowInput<TValue>, IManageableRegistry
     {
-
     }
 
     // FlowOutput
@@ -82,7 +76,7 @@ namespace SDKTools.DataFlow
         /// <param name="list">配信する値のリスト</param>
         public void DistributeValues(IReadOnlyList<TValue> list);
     }
-    
+
     // DataSource
     /// <summary>
     /// DataSourceのインターフェース

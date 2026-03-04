@@ -1,8 +1,5 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using SDKTools.Popup;
 
 namespace SDKTools.Tooltip
 {
@@ -14,7 +11,7 @@ namespace SDKTools.Tooltip
         [SerializeField]
         private TextMeshProUGUI m_Text = default;
 
-        #endregion
+        #endregion Inspector
 
         public override string Text
         {

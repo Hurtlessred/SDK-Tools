@@ -1,11 +1,9 @@
 using SDKTools.Message;
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace SDKTools.Develop
 {
-	public class UniConsoleUIColorSlider : UniConsoleItemBase, IUniConsoleItem
+    public class UniConsoleUIColorSlider : UniConsoleItemBase, IUniConsoleItem
     {
         #region Inspector
 

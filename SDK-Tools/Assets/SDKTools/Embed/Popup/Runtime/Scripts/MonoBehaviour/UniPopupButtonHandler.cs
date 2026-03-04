@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SDKTools.Popup
@@ -33,7 +30,7 @@ namespace SDKTools.Popup
 
         private void OnEnable()
         {
-            Initialize(m_SwitchWhenClick);        
+            Initialize(m_SwitchWhenClick);
         }
 
         private void OnDisable()

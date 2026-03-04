@@ -1,8 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-
 namespace SDKTools.DataFlow
 {
     /// <summary>
@@ -47,7 +42,8 @@ namespace SDKTools.DataFlow
         /// <summary>
         /// FlowManagerの変更を監視するObserverインターフェース
         /// </summary>
-        public interface IObserver : StaticHolder<IFlowManager<TValue>>.IObserver { }
+        public interface IObserver : StaticHolder<IFlowManager<TValue>>.IObserver
+        { }
 
         /// <summary>
         /// FlowManagerのinstanceの取得を試みます

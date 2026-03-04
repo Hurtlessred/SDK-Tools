@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace SDKTools.Window
@@ -10,7 +8,6 @@ namespace SDKTools.Window
         #region Inspector
 
         [Header(nameof(IconSet))]
-
         [SerializeField]
         private Sprite m_SpriteReduction = default;
 

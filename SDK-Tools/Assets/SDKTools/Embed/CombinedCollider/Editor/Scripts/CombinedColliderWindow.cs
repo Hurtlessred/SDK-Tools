@@ -4,7 +4,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-
 namespace SDKTools.CombinedCollider.Editor
 {
     public class RigidbodyTarget

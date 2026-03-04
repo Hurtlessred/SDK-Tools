@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace SDKTools
@@ -33,9 +31,12 @@ namespace SDKTools
         private sealed class Releaser : IDisposable
         {
             private readonly AsyncLock m_toRelease;
-            internal Releaser(AsyncLock toRelease) { m_toRelease = toRelease; }
 
-            public void Dispose() { m_toRelease.m_semaphore.Release(); }
+            internal Releaser(AsyncLock toRelease)
+            { m_toRelease = toRelease; }
+
+            public void Dispose()
+            { m_toRelease.m_semaphore.Release(); }
         }
     }
 }

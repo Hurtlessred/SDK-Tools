@@ -1,7 +1,7 @@
 using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -21,19 +21,23 @@ namespace SDKTools
         public bool Hovered => m_Hovered;
 
         public event Action OnHoverStart;
+
         public event Action OnHoverEnd;
 
         private bool m_HoverInRect;
         public bool HoverInRect => m_HoverInRect;
 
         public event Action OnHoverInRectEnter;
+
         public event Action OnHoverInRectExit;
 
         private Vector2 m_PointerLocalPosition;
         public Vector2 PointerLocalPosition => m_PointerLocalPosition;
+
         public event Action<Vector2> OnPointerMoved;
 
         public event Action<PointerEventData> OnPointerDown;
+
         public event Action<PointerEventData> OnPointerUp;
 
         private Stopwatch m_Stopwatch = new Stopwatch();
@@ -100,14 +104,14 @@ namespace SDKTools
 
             if (m_EventTrigger != null)
             {
-                #if UNITY_EDITOR
+#if UNITY_EDITOR
                 if (Application.isPlaying)
                     UnityEngine.Object.Destroy(m_EventTrigger);
                 else
                     UnityEngine.Object.DestroyImmediate(m_EventTrigger);
-                #else
+#else
                 UnityEngine.Object.Destroy(m_EventTrigger);
-                #endif
+#endif
             }
         }
 
@@ -115,12 +119,12 @@ namespace SDKTools
 
         private void Raycast()
         {
-			if (!UniEventSystem.TryGetInstance(out var system))
-			{
-				return;
-			}
+            if (!UniEventSystemGetter.TryGetInstance(out var system))
+            {
+                return;
+            }
 
-			if (!system.CheckCursolPositionIsInside())
+            if (!system.CheckCursolPositionIsInside())
             {
                 SetHovered(false);
                 SetHoverInRect(false);

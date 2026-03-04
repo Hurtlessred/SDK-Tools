@@ -1,10 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
-using static Codice.CM.Common.CmCallContext;
-
 
 namespace SDKTools.DataFlow
 {
@@ -20,6 +16,7 @@ namespace SDKTools.DataFlow
         {
             /// <summary>範囲内に制限</summary>
             Limit,
+
             /// <summary>ループ</summary>
             Loop,
         }
@@ -28,8 +25,8 @@ namespace SDKTools.DataFlow
         {
             IReadOnlyList<DataSourceBase<TValue>> SourceList { get; }
 
-			IReadOnlyList<FlowInputBase<TValue>> InputList { get; }
-		}
+            IReadOnlyList<FlowInputBase<TValue>> InputList { get; }
+        }
 
         /// <summary>
         /// DataSourceのシーケンスを表すクラス
@@ -40,15 +37,15 @@ namespace SDKTools.DataFlow
             // ISequence
             IReadOnlyList<DataSourceBase<TValue>> ISequence.SourceList => m_SourceList;
 
-			IReadOnlyList<FlowInputBase<TValue>> ISequence.InputList => m_InputList;
+            IReadOnlyList<FlowInputBase<TValue>> ISequence.InputList => m_InputList;
 
-			// Member
-			[SerializeField]
+            // Member
+            [SerializeField]
             private List<DataSourceBase<TValue>> m_SourceList;
 
-			[SerializeField]
-			private List<FlowInputBase<TValue>> m_InputList;
-		}
+            [SerializeField]
+            private List<FlowInputBase<TValue>> m_InputList;
+        }
 
         // IRegisterer
         Type IRegisterer.RegistererType => typeof(SequentialRegisterer);
@@ -121,6 +118,7 @@ namespace SDKTools.DataFlow
                 case OutOfIndexValidation.Limit:
                     LimitNextIndex();
                     break;
+
                 case OutOfIndexValidation.Loop:
                     LoopNextIndex();
                     break;
@@ -168,42 +166,42 @@ namespace SDKTools.DataFlow
 
             next = m_SequenceList[m_NextIndex];
 
-			Unregister(current);
-			Register(next);
+            Unregister(current);
+            Register(next);
 
-			m_CurrentIndex = m_NextIndex;
+            m_CurrentIndex = m_NextIndex;
         }
 
-		private void Register(ISequence sequence)
-		{
-			if (sequence == null) { return; }
+        private void Register(ISequence sequence)
+        {
+            if (sequence == null) { return; }
 
-			for (int i = 0; i < sequence.SourceList.Count; i++)
-			{
-				for (int j = 0; i < sequence.InputList.Count; i++)
-				{
-					if (!sequence.InputList[j].RequestRegister(this, sequence.SourceList[i]))
-					{
-						Debug.LogWarning($"[{name}] RequestRegister rejected", this);
-					}
-				}
-			}
-		}
+            for (int i = 0; i < sequence.SourceList.Count; i++)
+            {
+                for (int j = 0; i < sequence.InputList.Count; i++)
+                {
+                    if (!sequence.InputList[j].RequestRegister(this, sequence.SourceList[i]))
+                    {
+                        Debug.LogWarning($"[{name}] RequestRegister rejected", this);
+                    }
+                }
+            }
+        }
 
-		private void Unregister(ISequence sequence)
-		{
-			if (sequence == null) { return; }
+        private void Unregister(ISequence sequence)
+        {
+            if (sequence == null) { return; }
 
-			for (int i = 0; i < sequence.SourceList.Count; i++)
-			{
-				for (int j = 0; j < sequence.InputList.Count; i++)
-				{
-					if (!sequence.InputList[j].RequestUnregister(this, sequence.SourceList[i]))
-					{
-						Debug.LogWarning($"[{name}] RequestUnregister rejected", this);
-					}
-				}
-			}
-		}
+            for (int i = 0; i < sequence.SourceList.Count; i++)
+            {
+                for (int j = 0; j < sequence.InputList.Count; i++)
+                {
+                    if (!sequence.InputList[j].RequestUnregister(this, sequence.SourceList[i]))
+                    {
+                        Debug.LogWarning($"[{name}] RequestUnregister rejected", this);
+                    }
+                }
+            }
+        }
     }
 }

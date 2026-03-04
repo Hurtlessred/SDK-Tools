@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace SDKTools.Develop
@@ -16,19 +14,19 @@ namespace SDKTools.Develop
 
         public static void Generate()
         {
-			UniConsole.TrySetInstance(new UniConsoleStab());
+            UniConsole.TrySetInstance(new UniConsoleStab());
         }
 
-		#endregion
+        #endregion Static
 
-		private UniConsoleItmeStub m_UniConsoleItemStab = new UniConsoleItmeStub();
+        private UniConsoleItmeStub m_UniConsoleItemStab = new UniConsoleItmeStub();
 
         IEventReader<TData> IUniConsole.GetEventReader<TData>(string name)
         {
             return EventBusHolder<TData>.Bus;
         }
 
-		IEventWriter<TData> IUniConsole.GetEventWriter<TData>(string name)
+        IEventWriter<TData> IUniConsole.GetEventWriter<TData>(string name)
         {
             return EventBusHolder<TData>.Bus;
         }
@@ -63,42 +61,44 @@ namespace SDKTools.Develop
             return new ConsoleIO<TData>(m_UniConsoleItemStab, EventBusHolder<TData>.Bus, EventBusHolder<TData>.Bus);
         }
 
-        void IUniConsole.SendMessage<TData>(string name, TData value) { }
+        void IUniConsole.SendMessage<TData>(string name, TData value)
+        {
+        }
 
-		public bool RequestRegister(string name, IUniConsoleItem registerable)
-		{
-			return true;
-		}
+        public bool RequestRegister(string name, IUniConsoleItem registerable)
+        {
+            return true;
+        }
 
-		public bool RequestUnregister(string name, IUniConsoleItem registerable)
-		{
-			return true;
-		}
-	}
+        public bool RequestUnregister(string name, IUniConsoleItem registerable)
+        {
+            return true;
+        }
+    }
 
     public class DisposableStub : IDisposable
     {
-        public void Dispose() { }
+        public void Dispose()
+        { }
     }
 
     public class EventBusStub<TData> : IEventBus<TData>
     {
         private static DisposableStub s_DisposableStab = new DisposableStub();
 
-		public IDisposable Read(Action<TData> action)
-		{
-			return s_DisposableStab;
-		}
+        public IDisposable Read(Action<TData> action)
+        {
+            return s_DisposableStab;
+        }
 
-		public void Write(TData data)
-		{
-			
-		}
-	}
+        public void Write(TData data)
+        {
+        }
+    }
 
     public class UniConsoleItmeStub : IUniConsoleItem
     {
-		public Color Color { get; set; } = Color.white;
+        public Color Color { get; set; } = Color.white;
 
         private static class EventBusHolder<T>
         {
@@ -115,19 +115,16 @@ namespace SDKTools.Develop
             return EventBusHolder<TData>.Bus;
         }
 
-		public void OnRegistered(string name, IUniConsole registry)
-		{
+        public void OnRegistered(string name, IUniConsole registry)
+        {
+        }
 
-		}
+        public void OnUnregistered(string name, IUniConsole registry)
+        {
+        }
 
-		public void OnUnregistered(string name, IUniConsole registry)
-		{
-
-		}
-
-		public void Dispose()
-		{
-
-		}
-	}
+        public void Dispose()
+        {
+        }
+    }
 }

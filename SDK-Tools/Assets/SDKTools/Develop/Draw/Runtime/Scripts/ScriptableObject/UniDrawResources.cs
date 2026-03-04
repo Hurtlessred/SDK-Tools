@@ -1,12 +1,10 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace SDKTools.Draw
 {
     [CreateAssetMenu(fileName = "UniDrawResources", menuName = "SDKTools/Draw/UniDrawResources")]
-    public class UniDrawResources : SingletonResource<UniDrawResources> 
-	{
+    public class UniDrawResources : SingletonResource<UniDrawResources>
+    {
         #region Inspector
 
         [Header(nameof(UniDrawResources))]

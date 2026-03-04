@@ -1,7 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Threading;
-
 
 namespace SDKTools
 {
@@ -26,7 +23,6 @@ namespace SDKTools
 
     public interface IEventBus<TData> : IEventReader<TData>, IEventWriter<TData>
     {
-
     }
 
     public interface IEventProperty<TData> : IEventBus<TData>

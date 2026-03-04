@@ -1,0 +1,19 @@
+{
+    "name": "SDKTools.Console",
+    "rootNamespace": "",
+    "references": [
+        "GUID:5bdfa797da560594994d937db3c3fb2f",
+        "GUID:4523a87dd68700644b9732d7f5eb6e44",
+        "GUID:f17964f8785b2f84b8df351a3f4668d2",
+        "GUID:f2c6b592bc59110458829671703cd6ce"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,7 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using SDKTools;
 
 namespace SDKTools.Develop
 {
@@ -11,9 +8,9 @@ namespace SDKTools.Develop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeOnLoad()
         {
-			if (UniConsole.HasInstance) { return; }
+            if (UniConsole.HasInstance) { return; }
 
-			if (Debug.isDebugBuild || Instance.m_GenerateOnRelese)
+            if (Debug.isDebugBuild || Instance.m_GenerateOnRelese)
             {
                 if (Instance.m_GenerateEnabled)
                 {

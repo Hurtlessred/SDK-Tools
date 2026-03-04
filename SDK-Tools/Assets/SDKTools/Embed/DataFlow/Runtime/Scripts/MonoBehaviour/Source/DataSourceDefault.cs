@@ -1,8 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Events;
-
 
 namespace SDKTools.DataFlow
 {
@@ -46,6 +43,7 @@ namespace SDKTools.DataFlow
 
         /// <summary>このframeで登録された(registerer, FlowInput)のペアリストを取得します</summary>
         protected IReadOnlyList<(IRegisterer, IFlowInput<TValue>)> OnRegisterEvent => m_OnRegisterPair;
+
         /// <summary>このframeで登録解除された(registerer, FlowInput)のペアリストを取得します</summary>
         protected IReadOnlyList<(IRegisterer, IFlowInput<TValue>)> OnUnregisterEvent => m_OnUnregisterPair;
 
@@ -54,6 +52,7 @@ namespace SDKTools.DataFlow
 
         /// <summary>このframeで登録されたFlowInputのリストを取得します</summary>
         protected IReadOnlyList<IFlowInput<TValue>> OnRegisterInput => m_OnRegisterInput;
+
         /// <summary>このframeで登録解除されたFlowInputのリストを取得します</summary>
         protected IReadOnlyList<IFlowInput<TValue>> OnUnregisterInput => m_OnUnregisterInput;
 
@@ -151,7 +150,6 @@ namespace SDKTools.DataFlow
         /// </summary>
         protected void InitializeDefault()
         {
-
         }
 
         /// <summary>

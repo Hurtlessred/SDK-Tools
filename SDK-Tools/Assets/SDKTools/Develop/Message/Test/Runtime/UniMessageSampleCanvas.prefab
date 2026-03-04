@@ -174,12 +174,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa619c80406a5944aa1c592a80aceefc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageNameProperty:
-    value: sample
-  m_ValueType:
-    value: 1
-  m_BehaviourType:
-    value: 0
+  m_MessageName: MessageSample
+  m_ValueType: 1
+  m_BehaviourType: 0
 --- !u!1 &5705348822362309244
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,12 +360,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa619c80406a5944aa1c592a80aceefc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageNameProperty:
-    value: sample
-  m_ValueType:
-    value: 1
-  m_BehaviourType:
-    value: 1
+  m_MessageName: MessageSample
+  m_ValueType: 1
+  m_BehaviourType: 1
 --- !u!1 &5705348823149694804
 GameObject:
   m_ObjectHideFlags: 0
@@ -643,12 +637,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa619c80406a5944aa1c592a80aceefc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_MessageNameProperty:
-    value: sample
-  m_ValueType:
-    value: 1
-  m_BehaviourType:
-    value: 0
+  m_MessageName: MessageSample
+  m_ValueType: 1
+  m_BehaviourType: 0
 --- !u!1 &5705348823282021352
 GameObject:
   m_ObjectHideFlags: 0
@@ -825,6 +816,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
   m_AdditionalShaderChannelsFlag: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0

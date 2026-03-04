@@ -106,7 +106,7 @@ namespace SDKTools.Window
                     return world;
 
                 default:
-                    return  Vector3.zero;
+                    return Vector3.zero;
             }
         }
 

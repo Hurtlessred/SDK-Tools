@@ -1,8 +1,5 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
 
 namespace SDKTools.DataFlow
 {
@@ -87,10 +84,11 @@ namespace SDKTools.DataFlow
             return true;
         }
 
-		// IFlowManager<TValue>
-		IReadOnlyList<IFlowInput<TValue>> IFlowManager<TValue>.Inputs => m_InputList;
-		IReadOnlyList<IFlowOutput<TValue>> IFlowManager<TValue>.Outputs => m_OutputList;
-		IReadOnlyList<IDataSource<TValue>> IFlowManager<TValue>.Sources => m_SourceList;
+        // IFlowManager<TValue>
+        IReadOnlyList<IFlowInput<TValue>> IFlowManager<TValue>.Inputs => m_InputList;
+
+        IReadOnlyList<IFlowOutput<TValue>> IFlowManager<TValue>.Outputs => m_OutputList;
+        IReadOnlyList<IDataSource<TValue>> IFlowManager<TValue>.Sources => m_SourceList;
 
         // Member
         private List<IFlowComponent> m_ComponentList = new List<IFlowComponent>();
@@ -106,12 +104,12 @@ namespace SDKTools.DataFlow
             return FlowManagerSetter<TValue>.TrySetInstance(this);
         }
 
-		protected bool TryRemoveInstance()
+        protected bool TryRemoveInstance()
         {
-			return FlowManagerSetter<TValue>.TryRemoveInstance(this);
+            return FlowManagerSetter<TValue>.TryRemoveInstance(this);
         }
 
-		protected void UpdateFrame()
+        protected void UpdateFrame()
         {
             NotifyBegin(m_ComponentList);
 
@@ -131,38 +129,38 @@ namespace SDKTools.DataFlow
             }
         }
 
-		private void CollectValues(IReadOnlyList<IManageableFlowInput<TValue>> inputs, ValueCollector collector)
-		{
-			collector.Clear();
+        private void CollectValues(IReadOnlyList<IManageableFlowInput<TValue>> inputs, ValueCollector collector)
+        {
+            collector.Clear();
 
-			for (int i = 0; i < inputs.Count; i++)
-			{
-				if (inputs[i] == null) { continue; }
+            for (int i = 0; i < inputs.Count; i++)
+            {
+                if (inputs[i] == null) { continue; }
 
-				inputs[i].ApproveAllRegistrationRequests();
+                inputs[i].ApproveAllRegistrationRequests();
 
-				for (int j = 0; j < inputs[i].Sources.Count; j++)
-				{
-					if (inputs[i].Sources[j] == null) { continue; }
+                for (int j = 0; j < inputs[i].Sources.Count; j++)
+                {
+                    if (inputs[i].Sources[j] == null) { continue; }
 
-					inputs[i].Sources[j].CollectValues(inputs[i], collector);
-				}
+                    inputs[i].Sources[j].CollectValues(inputs[i], collector);
+                }
 
-				inputs[i].ApproveAllUnregistrationRequests();
-			}
-		}
+                inputs[i].ApproveAllUnregistrationRequests();
+            }
+        }
 
-		private void DistributeValues(IReadOnlyList<IFlowOutput<TValue>> outputs, ValueCollector collector)
-		{
-			for (int i = 0; i < outputs.Count; i++)
-			{
-				if (outputs[i] == null) { continue; }
+        private void DistributeValues(IReadOnlyList<IFlowOutput<TValue>> outputs, ValueCollector collector)
+        {
+            for (int i = 0; i < outputs.Count; i++)
+            {
+                if (outputs[i] == null) { continue; }
 
-				outputs[i].DistributeValues(collector.List);
-			}
-		}
+                outputs[i].DistributeValues(collector.List);
+            }
+        }
 
-		private void NotifyEnd(IReadOnlyList<IFlowComponent> list)
+        private void NotifyEnd(IReadOnlyList<IFlowComponent> list)
         {
             for (int i = 0; i < list.Count; i++)
             {

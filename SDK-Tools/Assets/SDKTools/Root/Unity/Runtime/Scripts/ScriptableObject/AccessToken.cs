@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Security;
 using UnityCipher;
 using UnityEngine;
 
@@ -17,7 +14,7 @@ namespace SDKTools
         [SerializeField]
         private string m_EncryptedKey = default;
 
-        #endregion
+        #endregion Inspector
 
 #if UNITY_EDITOR
 
@@ -28,7 +25,7 @@ namespace SDKTools
             UnityEditor.EditorUtility.SetDirty(this);
         }
 
-        public void  SetKey(string key, string password)
+        public void SetKey(string key, string password)
         {
             m_EncryptedKey = RijndaelEncryption.Encrypt(key, password);
 

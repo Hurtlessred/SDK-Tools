@@ -1,5 +1,3 @@
-using System;
-using Unity.Plastic.Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -44,10 +42,10 @@ namespace SDKTools.Message
             m_Handler.DisposeAll();
         }
 
-		private void MessageToText<TData>(TData data)
-		{
-			m_Text.text = data.ToString();
-		}
+        private void MessageToText<TData>(TData data)
+        {
+            m_Text.text = data.ToString();
+        }
 
         private IEventReader<TData> RegisterAsSenderInternal<TData>(string name, TData data)
         {
@@ -58,14 +56,14 @@ namespace SDKTools.Message
 
         private IEventWriter<TData> RegisterAsReceiverInternal<TData>(string name, TData data)
         {
-			MessageToText(data);
+            MessageToText(data);
 
-			m_Handler.Disposer.Add(MessageCache.GetEventReader<TData>(name).Read(MessageToText));
+            m_Handler.Disposer.Add(MessageCache.GetEventReader<TData>(name).Read(MessageToText));
 
             return MessageCache.GetEventWriter<TData>(name);
         }
 
-		public IEventReader<TData> RegisterAsSender<TData>(string name, TData data)
+        public IEventReader<TData> RegisterAsSender<TData>(string name, TData data)
         {
             m_Button.interactable = true;
 

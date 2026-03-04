@@ -1,10 +1,11 @@
-using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 #if UNITY_INPUT_SYSTEM
+
 using UnityEngine.InputSystem;
+
 #endif
 
 using static SDKTools.Extensions.RectTransformExtensions;
@@ -57,10 +58,12 @@ namespace SDKTools.Window
         private const PointerEventData.InputButton m_ButtonType = PointerEventData.InputButton.Left;
 
         private EModeSize m_ModeSize = EModeSize.Normal;
-        public EModeSize ModeSize { get => m_ModeSize; set { if (m_ModeSize != value) { m_ModeSize = value; ModeSizeChanged(value); } } }
+        public EModeSize ModeSize
+        { get => m_ModeSize; set { if (m_ModeSize != value) { m_ModeSize = value; ModeSizeChanged(value); } } }
 
         private EModeCursol m_ModeCursol = EModeCursol.Normal;
-        public EModeCursol ModeCursol { get => m_ModeCursol; set { if (m_ModeCursol != value) { m_ModeCursol = value; ModeCursolChanged(value); } } }
+        public EModeCursol ModeCursol
+        { get => m_ModeCursol; set { if (m_ModeCursol != value) { m_ModeCursol = value; ModeCursolChanged(value); } } }
 
         private int m_CursolControlledCount = 0;
 

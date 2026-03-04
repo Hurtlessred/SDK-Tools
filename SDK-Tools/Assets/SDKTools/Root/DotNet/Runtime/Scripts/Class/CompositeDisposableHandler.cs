@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-
 namespace SDKTools
 {
     public class CompositeDisposableHandler : CompositeDisposableHandler<object>
@@ -46,7 +45,6 @@ namespace SDKTools
             if (!string.IsNullOrEmpty(m_Name))
             {
                 UnityEngine.Debug.Log($"CompositeDisposableHandler.GetDisposer<{key}> : {m_Name}");
-
             }
             if (m_DisposerDictionary.ContainsKey(key))
             {

@@ -94,12 +94,12 @@ namespace SDKTools.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) { return; }
 
-			// Debug.Log($"[SDKTools] UpdateDefineOnReload");
+            // Debug.Log($"[SDKTools] UpdateDefineOnReload");
 
-			UpdateAllDefine();
+            UpdateAllDefine();
         }
 
-        #endregion
+        #endregion Static
 
         #region Inspector
 
@@ -109,7 +109,8 @@ namespace SDKTools.Editor
         /// <summary>
         /// Symbols to add
         /// </summary>
-        public string[] Include { get { return m_Include; } }
+        public string[] Include
+        { get { return m_Include; } }
 
         [SerializeField]
         private string[] m_Exclude = default;
@@ -117,7 +118,8 @@ namespace SDKTools.Editor
         /// <summary>
         /// Symbols to remove
         /// </summary>
-        public string[] Exclude { get { return m_Exclude; } }
+        public string[] Exclude
+        { get { return m_Exclude; } }
 
         #endregion Inspector
 

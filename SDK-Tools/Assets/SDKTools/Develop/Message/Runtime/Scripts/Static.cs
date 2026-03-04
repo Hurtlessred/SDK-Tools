@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-
 
 namespace SDKTools.Message
 {
@@ -46,10 +44,10 @@ namespace SDKTools.Message
                 return s_Dictionary.GetOrAdd(name, GenerateBus(name));
             }
 
-			public static void Write(string name, TData data)
-			{
-				Get(name).Write(data);
-			}
+            public static void Write(string name, TData data)
+            {
+                Get(name).Write(data);
+            }
 
             public static bool Remove(string name)
             {

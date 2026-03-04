@@ -55,7 +55,8 @@ namespace SDKTools.Draw
         [SerializeField]
         private Color m_GraphColor = Color.white;
 
-        public Color GraphColor { get { return m_GraphColor; } }
+        public Color GraphColor
+        { get { return m_GraphColor; } }
 
         #endregion Inspector
 

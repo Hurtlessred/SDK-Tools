@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
 
 namespace SDKTools.DataFlow
 {
@@ -125,6 +123,7 @@ namespace SDKTools.DataFlow
 
         // Member
         private List<(IRegisterer, IDataSource<TValue>)> m_SourceRequestRegisterList = new List<(IRegisterer, IDataSource<TValue>)>();
+
         private List<(IRegisterer, IDataSource<TValue>)> m_SourceRequestUnregisterList = new List<(IRegisterer, IDataSource<TValue>)>();
 
         private List<(IRegisterer, IDataSource<TValue>)> m_SourceRegisteredList = new List<(IRegisterer, IDataSource<TValue>)>();
@@ -151,7 +150,6 @@ namespace SDKTools.DataFlow
         /// </summary>
         protected void InitializeDefault()
         {
-
         }
 
         /// <summary>

@@ -1,6 +1,4 @@
-using System;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SDKTools
@@ -15,7 +13,7 @@ namespace SDKTools
         [SerializeField]
         private Button _ButtonClose = default;
 
-        #endregion
+        #endregion Inspector
 
         protected override void Start()
         {

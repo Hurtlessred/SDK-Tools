@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace SDKTools
 {
@@ -21,40 +19,41 @@ namespace SDKTools
         }
     }
 
-	public class EventBusBuffered<TData> : IEventBus<TData>
-	{
-		public static implicit operator TData(EventBusBuffered<TData> property) => property.Value;
+    public class EventBusBuffered<TData> : IEventBus<TData>
+    {
+        public static implicit operator TData(EventBusBuffered<TData> property) => property.Value;
 
-		private TData m_Value;
-		public TData Value => m_Value;
+        private TData m_Value;
+        public TData Value => m_Value;
 
-		private bool m_InvokeOnRead;
-		public event Action<TData> Actions;
+        private bool m_InvokeOnRead;
 
-		public EventBusBuffered(TData initialValue, bool invokeOnRead = false)
-		{
-			m_Value = initialValue;
-			m_InvokeOnRead = invokeOnRead;
-		}
+        public event Action<TData> Actions;
 
-		public IDisposable Read(Action<TData> action)
-		{
-			if (action == null) { throw new ArgumentNullException(); }
+        public EventBusBuffered(TData initialValue, bool invokeOnRead = false)
+        {
+            m_Value = initialValue;
+            m_InvokeOnRead = invokeOnRead;
+        }
 
-			if (m_InvokeOnRead)
-			{
-				action.Invoke(m_Value);
-			}
+        public IDisposable Read(Action<TData> action)
+        {
+            if (action == null) { throw new ArgumentNullException(); }
 
-			Actions += action;
+            if (m_InvokeOnRead)
+            {
+                action.Invoke(m_Value);
+            }
 
-			return ValueDisposable.Create(action, x => Actions -= x);
-		}
+            Actions += action;
 
-		public void Write(TData data)
-		{
-			m_Value = data;
-			Actions?.Invoke(data);
-		}
-	}
+            return ValueDisposable.Create(action, x => Actions -= x);
+        }
+
+        public void Write(TData data)
+        {
+            m_Value = data;
+            Actions?.Invoke(data);
+        }
+    }
 }

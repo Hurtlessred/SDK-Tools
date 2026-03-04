@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -30,11 +28,13 @@ namespace SDKTools.Editor
     public sealed class BrakableListWindow : BrakableEditorWindow
     {
         public override string name => nameof(BrakableListWindow);
-        public override void OnBrake() { }
+
+        public override void OnBrake()
+        { }
 
         private GameObject m_Target;
         private Vector2 m_ScrollPos;
-        
+
         [MenuItem("SDKTools/Window/Brakable List")]
         private static void Open()
         {
@@ -43,7 +43,7 @@ namespace SDKTools.Editor
 
         private void OnGUI()
         {
-            m_Target = EditorGUILayout.ObjectField( "BrakeTarget", m_Target, typeof(GameObject), true) as GameObject;
+            m_Target = EditorGUILayout.ObjectField("BrakeTarget", m_Target, typeof(GameObject), true) as GameObject;
 
             if (m_Target != null)
             {

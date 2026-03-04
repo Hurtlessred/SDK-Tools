@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
 
 namespace SDKTools.DataFlow
 {
@@ -26,7 +24,7 @@ namespace SDKTools.DataFlow
         {
             UpdateTriggerState(other);
         }
-        
+
         private void FixedUpdate()
         {
             UpdateIntersection();

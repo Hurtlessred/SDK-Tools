@@ -1,13 +1,11 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 
 namespace SDKTools
 {
-	public readonly struct Unit
-	{
-		public static readonly Unit Default = new Unit();
-	}
+    public readonly struct Unit
+    {
+        public static readonly Unit Default = new Unit();
+    }
 
     [Serializable]
     public readonly struct Result<T>

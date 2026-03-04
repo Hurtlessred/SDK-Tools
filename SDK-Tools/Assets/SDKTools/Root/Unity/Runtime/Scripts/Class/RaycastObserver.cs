@@ -11,15 +11,19 @@ namespace SDKTools
 
         private bool m_Hovered;
         public bool Hovered => m_Hovered;
+
         public event Action<bool> OnHoveredChanged;
 
         public event Action OnHoverStart;
+
         public event Action OnHoverEnd;
 
         private Vector3 m_PointerPosition;
+
         public event Action<Vector3> OnPointerMoved;
 
         public event Action<PointerEventData> OnPointerDown;
+
         public event Action<PointerEventData> OnPointerUp;
 
         private readonly Stopwatch m_Stopwatch = new Stopwatch();
@@ -92,10 +96,10 @@ namespace SDKTools
 
         private void Observe()
         {
-			if (!UniEventSystem.TryGetInstance(out var system))
-			{
-				return;
-			}
+            if (!UniEventSystemGetter.TryGetInstance(out var system))
+            {
+                return;
+            }
 
             var results = system.UpdateRaycastData();
 

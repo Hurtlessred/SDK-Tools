@@ -5,7 +5,9 @@ namespace SDKTools.Draw
 {
     public class UniDrawGraph : UniDrawGraphBase, IUniDrawGraph, IBrakable
     {
-        void IBrakable.OnBrake() { }
+        void IBrakable.OnBrake()
+        {
+        }
 
         #region Inspector
 
@@ -57,7 +59,8 @@ namespace SDKTools.Draw
         [SerializeField]
         private Color m_GraphColor = Color.white;
 
-        public Color GraphColor { get { return m_GraphColor; } }
+        public Color GraphColor
+        { get { return m_GraphColor; } }
 
         #endregion Inspector
 

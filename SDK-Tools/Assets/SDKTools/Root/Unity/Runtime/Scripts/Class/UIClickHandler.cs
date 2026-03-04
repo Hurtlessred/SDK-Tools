@@ -8,12 +8,17 @@ namespace SDKTools
     public class UIClickHandler : IUIClickHandler, IDisposable
     {
         public event Action<PointerEventData> OnClicked;
+
         public event Action<PointerEventData> OnSingleClicked;
+
         public event Action<PointerEventData> OnDoubleClicked;
 
         public event Action<PointerEventData> OnInitializePotentialDrag;
+
         public event Action<PointerEventData> OnBiginDrag;
+
         public event Action<PointerEventData> OnDrag;
+
         public event Action<PointerEventData> OnEndDrag;
 
         private bool m_Waiting = false;
@@ -108,14 +113,14 @@ namespace SDKTools
 
             if (m_EventTrigger != null)
             {
-                #if UNITY_EDITOR
+#if UNITY_EDITOR
                 if (Application.isPlaying)
                     UnityEngine.Object.Destroy(m_EventTrigger);
                 else
                     UnityEngine.Object.DestroyImmediate(m_EventTrigger);
-                #else
+#else
                 UnityEngine.Object.Destroy(m_EventTrigger);
-                #endif
+#endif
             }
         }
     }

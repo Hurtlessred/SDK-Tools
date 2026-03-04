@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
 
 namespace SDKTools.DataFlow
 {
@@ -15,7 +13,6 @@ namespace SDKTools.DataFlow
         /// このregistererが扱う型を取得します
         /// </summary>
         public static Type Type => typeof(Collider);
-
 
         // FlowInput
         private static Dictionary<Collider, IFlowInput<TValue>> m_FlowInputDictionary = new Dictionary<Collider, IFlowInput<TValue>>();
@@ -56,7 +53,6 @@ namespace SDKTools.DataFlow
         {
             return m_FlowInputDictionary.TryGetValue(collider, out input);
         }
-
 
         // DataSource
         private static Dictionary<Collider, IDataSource<TValue>> m_DataSourceDictionary = new Dictionary<Collider, IDataSource<TValue>>();
@@ -101,6 +97,5 @@ namespace SDKTools.DataFlow
 
     public static class SequentialRegisterer
     {
-
     }
 }

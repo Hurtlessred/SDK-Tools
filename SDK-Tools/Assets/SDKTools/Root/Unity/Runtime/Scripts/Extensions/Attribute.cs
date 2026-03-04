@@ -2,5 +2,6 @@ using UnityEngine;
 
 namespace SDKTools.Extensions
 {
-    public class ReadOnlyAttribute : PropertyAttribute { }
+    public class ReadOnlyAttribute : PropertyAttribute
+    { }
 }

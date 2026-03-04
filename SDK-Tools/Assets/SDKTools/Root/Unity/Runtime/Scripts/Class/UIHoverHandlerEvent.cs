@@ -10,12 +10,14 @@ namespace SDKTools
         public bool Hovered => m_Hovered;
 
         public event Action OnHoverStart;
+
         public event Action OnHoverEnd;
 
         private bool m_HoverInRect;
         public bool HoverInRect => m_HoverInRect;
 
         public event Action OnHoverInRectEnter;
+
         public event Action OnHoverInRectExit;
 
         public bool HandleEnabled { get; set; } = true;
@@ -105,14 +107,14 @@ namespace SDKTools
 
             if (m_EventTrigger != null)
             {
-                #if UNITY_EDITOR
+#if UNITY_EDITOR
                 if (Application.isPlaying)
                     UnityEngine.Object.Destroy(m_EventTrigger);
                 else
                     UnityEngine.Object.DestroyImmediate(m_EventTrigger);
-                #else
+#else
                 UnityEngine.Object.Destroy(m_EventTrigger);
-                #endif
+#endif
             }
         }
 

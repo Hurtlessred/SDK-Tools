@@ -31,20 +31,20 @@ namespace SDKTools.Message
 
 #endif
 
-		private void MessageToText<TData>(TData data)
-		{
-			m_Text.text = data.ToString();
-		}
+        private void MessageToText<TData>(TData data)
+        {
+            m_Text.text = data.ToString();
+        }
 
         public IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData data)
         {
             DisposableHelper.DisposeAndNull(ref m_MessageStream);
 
-			MessageToText(data);
+            MessageToText(data);
 
-			m_MessageStream = MessageCache.GetEventReader<TData>(name).Read(MessageToText);
+            m_MessageStream = MessageCache.GetEventReader<TData>(name).Read(MessageToText);
 
             return MessageCache.GetEventWriter<TData>(name);
         }
-	}
+    }
 }

@@ -1,7 +1,5 @@
-using System;
-using UnityEngine;
-using UnityEngine.UI;
 using SDKTools.Message;
+using UnityEngine;
 
 namespace SDKTools.Develop
 {
@@ -65,7 +63,7 @@ namespace SDKTools.Develop
             return InitializeAsOutput(name, value);
         }
 
-        public (IEventReader<TData> , IEventWriter<TData>) InitializeAsIO<TData>(string name, TData value)
+        public (IEventReader<TData>, IEventWriter<TData>) InitializeAsIO<TData>(string name, TData value)
         {
             m_Common.Initialize(name, this);
 

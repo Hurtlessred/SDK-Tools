@@ -1,23 +1,26 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 #if UNITY_INPUT_SYSTEM
+
 using UnityEngine.InputSystem;
+
 #endif
 
 namespace SDKTools
 {
     public class CanvasShortcut : MonoBehaviour
     {
-#region
+        #region
+
         [SerializeField]
         private CanvasContainer m_CanvasContainer = default;
 
 #pragma warning disable 414
 #if UNITY_INPUT_SYSTEM
+
         [SerializeField]
-        private InputAction m_InputAction = new InputAction("Switch", InputActionType.Button, "<Keyboard>/tab") ;
+        private InputAction m_InputAction = new InputAction("Switch", InputActionType.Button, "<Keyboard>/tab");
+
 #else
         [SerializeField]
         private KeyCode m_KeyShortCut = KeyCode.Tab;

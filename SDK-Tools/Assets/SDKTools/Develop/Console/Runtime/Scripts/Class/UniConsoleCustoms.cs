@@ -1,13 +1,14 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SDKTools.Develop
 {
-    public interface ICustom { }
+    public interface ICustom
+    { }
 
     public static partial class UniConsoleCustoms
     {
-        public interface IText : ICustom { }
+        public interface IText : ICustom
+        { }
 
         public struct Text : IText
         {
@@ -102,21 +103,24 @@ namespace SDKTools.Develop
             }
         }
 
-        public interface IInputField : ICustom { }
+        public interface IInputField : ICustom
+        { }
 
         public struct InputField : IInputField
         {
             public static IInputField Default { get; } = new InputField();
         }
 
-        public interface IButton : ICustom { }
+        public interface IButton : ICustom
+        { }
 
         public struct Button : IButton
         {
             public static IButton Default { get; } = new Button();
         }
 
-        public interface IColorSlider : ICustom { }
+        public interface IColorSlider : ICustom
+        { }
 
         public struct ColorSlider : IColorSlider
         {

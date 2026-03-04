@@ -1,9 +1,3 @@
-using SDKTools.Message;
-using System;
-using System.Collections.Generic;
-using UnityEngine;
-
-
 namespace SDKTools.Message
 {
     public interface IUniMessageSender
@@ -13,7 +7,7 @@ namespace SDKTools.Message
 
     public interface IUniMessageReceiver
     {
-		IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData value);
+        IEventWriter<TData> RegisterAsReceiver<TData>(string name, TData value);
     }
 
     public interface IUniMessageIO : IUniMessageSender, IUniMessageReceiver

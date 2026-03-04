@@ -1,18 +1,9 @@
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace SDKTools
 {
-    public static class UniEventSystem
+    public static class UniEventSystemSetter
     {
-        public interface IObserver : StaticHolder<IUniEventSystem>.IObserver { }
-
-        public static bool HasInstance => StaticHolder<IUniEventSystem>.HasInstance;
-
-        public static Action<IUniEventSystem> InstanceRegistered => StaticHolder<IUniEventSystem>.InstanceRegistered;
-        public static Action<IUniEventSystem> InstanceUnregistered = StaticHolder<IUniEventSystem>.InstanceUnregistered;
-
         public static bool TrySetInstance(IUniEventSystem system)
         {
             return StaticHolder<IUniEventSystem>.TrySetInstance(system);
@@ -27,6 +18,18 @@ namespace SDKTools
         {
             StaticHolder<IUniEventSystem>.ResetInstance();
         }
+    }
+
+    public static class UniEventSystemGetter
+    {
+        public interface IObserver : StaticHolder<IUniEventSystem>.IObserver
+        { }
+
+        public static bool HasInstance => StaticHolder<IUniEventSystem>.HasInstance;
+
+        public static Action<IUniEventSystem> InstanceRegistered => StaticHolder<IUniEventSystem>.InstanceRegistered;
+        public static Action<IUniEventSystem> InstanceUnregistered => StaticHolder<IUniEventSystem>.InstanceUnregistered;
+
 
         public static bool TryGetInstance(out IUniEventSystem system)
         {
