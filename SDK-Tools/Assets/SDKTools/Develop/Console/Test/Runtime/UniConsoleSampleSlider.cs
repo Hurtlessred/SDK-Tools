@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace SDKTools.Sample
 {
     public class UniConsoleSampleSlider : MonoBehaviour, UniConsole.IObserver
-	{
+    {
         private enum EDirectionType
         {
             Input,
@@ -29,38 +29,38 @@ namespace SDKTools.Sample
             UIGraph,
         }
 
-		#region UniConsole.IObserver
+        #region UniConsole.IObserver
 
-		void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
-		{
-			m_Handler.Reset();
+        void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
+        {
+            m_Handler.Reset();
 
-			switch (m_ValueType)
-			{
-				case EValueType.String:
-					RegisterString(console);
-					break;
+            switch (m_ValueType)
+            {
+                case EValueType.String:
+                    RegisterString(console);
+                    break;
 
-				case EValueType.Float:
-					RegisterFloat(console);
-					break;
+                case EValueType.Float:
+                    RegisterFloat(console);
+                    break;
 
-				case EValueType.Int:
-					RegisterInt(console);
-					break;
-			}
-		}
+                case EValueType.Int:
+                    RegisterInt(console);
+                    break;
+            }
+        }
 
-		void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole instance)
-		{
-			m_Handler.DisposeAll();
-		}
+        void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole instance)
+        {
+            m_Handler.DisposeAll();
+        }
 
-		#endregion
+        #endregion
 
-		#region Inspector
+        #region Inspector
 
-		[Header(nameof(UniConsoleSampleSlider))]
+        [Header(nameof(UniConsoleSampleSlider))]
         [SerializeField]
         private string m_MessageName = "message";
 
@@ -79,11 +79,11 @@ namespace SDKTools.Sample
         [SerializeField]
         private Color m_ItemColor = Color.gray;
 
-		#endregion Inspector
+        #endregion Inspector
 
-		private DisposableHandler m_Handler = new DisposableHandler();
+        private DisposableHandler m_Handler = new DisposableHandler();
 
-		private void Awake()
+        private void Awake()
         {
             var colors = m_Slider.colors;
             colors.normalColor = m_ItemColor;
@@ -91,15 +91,15 @@ namespace SDKTools.Sample
             m_Slider.colors = colors;
         }
 
-		private void OnEnable()
-		{			
-			UniConsole.Observe(this);
-		}
+        private void OnEnable()
+        {            
+            UniConsole.Observe(this);
+        }
 
-		private void OnDisable()
-		{
-			UniConsole.Unobserve(this);			
-		}
+        private void OnDisable()
+        {
+            UniConsole.Unobserve(this);            
+        }
 
         private void RegisterString(IUniConsole console)
         {
@@ -205,7 +205,7 @@ namespace SDKTools.Sample
 
             m_Slider.interactable = true;
 
-			m_Slider.onValueChanged.Read(x => consoleOutput.Write(output())).AddTo(m_Handler.Disposer);
+            m_Slider.onValueChanged.Read(x => consoleOutput.Write(output())).AddTo(m_Handler.Disposer);
         }
 
         private void RegisterIO<TData>(IUniConsole console, ICustom custom, TData value, Action<TData> input, Func<TData> output)
@@ -216,7 +216,7 @@ namespace SDKTools.Sample
 
             m_Slider.interactable = true;
             
-			consoleIO.Read(x => input(x)).AddTo(m_Handler.Disposer);
+            consoleIO.Read(x => input(x)).AddTo(m_Handler.Disposer);
             m_Slider.onValueChanged.Read(x => consoleIO.Write(output())).AddTo(m_Handler.Disposer);
         }
     }

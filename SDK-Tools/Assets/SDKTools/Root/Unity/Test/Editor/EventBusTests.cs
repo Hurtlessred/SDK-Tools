@@ -13,32 +13,32 @@ namespace SDKTools.Tests
         [Test]
         public void EventBus_Write_InvokesSubscribers()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBus<int>();
             int receivedValue = 0;
             eventBus.Read(x => receivedValue = x);
 
-            // Act
+            // 実行
             eventBus.Write(42);
 
-            // Assert
+            // 検証
             Assert.AreEqual(42, receivedValue);
         }
 
         [Test]
         public void EventBus_MultipleSubscribers_AllReceiveValue()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBus<string>();
             var receivedValues = new List<string>();
             eventBus.Read(x => receivedValues.Add(x + "_1"));
             eventBus.Read(x => receivedValues.Add(x + "_2"));
             eventBus.Read(x => receivedValues.Add(x + "_3"));
 
-            // Act
+            // 実行
             eventBus.Write("test");
 
-            // Assert
+            // 検証
             Assert.AreEqual(3, receivedValues.Count);
             Assert.Contains("test_1", receivedValues);
             Assert.Contains("test_2", receivedValues);
@@ -48,26 +48,26 @@ namespace SDKTools.Tests
         [Test]
         public void EventBus_Dispose_UnsubscribesAction()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBus<int>();
             int receivedValue = 0;
             var disposable = eventBus.Read(x => receivedValue = x);
 
-            // Act
+            // 実行
             eventBus.Write(10);
             Assert.AreEqual(10, receivedValue);
 
             disposable.Dispose();
             eventBus.Write(20);
 
-            // Assert
+            // 検証
             Assert.AreEqual(10, receivedValue, "Value should not change after dispose");
         }
 
         [Test]
         public void EventBus_MultipleDispose_OnlyDisposedSubscribersUnsubscribe()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBus<int>();
             int value1 = 0;
             int value2 = 0;
@@ -77,11 +77,11 @@ namespace SDKTools.Tests
             var disposable2 = eventBus.Read(x => value2 = x);
             var disposable3 = eventBus.Read(x => value3 = x);
 
-            // Act
+            // 実行
             disposable2.Dispose();
             eventBus.Write(100);
 
-            // Assert
+            // 検証
             Assert.AreEqual(100, value1, "Subscriber 1 should receive value");
             Assert.AreEqual(0, value2, "Subscriber 2 should not receive value after dispose");
             Assert.AreEqual(100, value3, "Subscriber 3 should receive value");
@@ -90,17 +90,17 @@ namespace SDKTools.Tests
         [Test]
         public void EventBus_WriteWithNoSubscribers_DoesNotThrow()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBus<int>();
 
-            // Act & Assert
+            // 実行 & Assert
             Assert.DoesNotThrow(() => eventBus.Write(42));
         }
 
         [Test]
         public void EventBus_TypeSafety_DifferentTypesAreIndependent()
         {
-            // Arrange
+            // 準備
             var intBus = new EventBus<int>();
             var stringBus = new EventBus<string>();
 
@@ -110,11 +110,11 @@ namespace SDKTools.Tests
             intBus.Read(x => intValue = x);
             stringBus.Read(x => stringValue = x);
 
-            // Act
+            // 実行
             intBus.Write(123);
             stringBus.Write("test");
 
-            // Assert
+            // 検証
             Assert.AreEqual(123, intValue);
             Assert.AreEqual("test", stringValue);
         }
@@ -126,66 +126,66 @@ namespace SDKTools.Tests
         [Test]
         public void EventBusBuffered_InitialValue_IsStored()
         {
-            // Arrange & Act
+            // 準備と実行
             var eventBus = new EventBusBuffered<int>(42);
 
-            // Assert
+            // 検証
             Assert.AreEqual(42, eventBus.Value);
         }
 
         [Test]
         public void EventBusBuffered_Write_UpdatesValue()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(0);
 
-            // Act
+            // 実行
             eventBus.Write(123);
 
-            // Assert
+            // 検証
             Assert.AreEqual(123, eventBus.Value);
         }
 
         [Test]
         public void EventBusBuffered_InvokeOnReadTrue_InvokesImmediately()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(42, invokeOnRead: true);
             int receivedValue = 0;
 
-            // Act
+            // 実行
             eventBus.Read(x => receivedValue = x);
 
-            // Assert
+            // 検証
             Assert.AreEqual(42, receivedValue, "Should invoke immediately with current value");
         }
 
         [Test]
         public void EventBusBuffered_InvokeOnReadFalse_DoesNotInvokeImmediately()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(42, invokeOnRead: false);
             int receivedValue = 0;
 
-            // Act
+            // 実行
             eventBus.Read(x => receivedValue = x);
 
-            // Assert
+            // 検証
             Assert.AreEqual(0, receivedValue, "Should not invoke immediately");
         }
 
         [Test]
         public void EventBusBuffered_InvokeOnReadTrue_ThenWrite_InvokesBoth()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(10, invokeOnRead: true);
             var receivedValues = new List<int>();
 
-            // Act
+            // 実行
             eventBus.Read(x => receivedValues.Add(x));
             eventBus.Write(20);
 
-            // Assert
+            // 検証
             Assert.AreEqual(2, receivedValues.Count);
             Assert.AreEqual(10, receivedValues[0], "First invocation should have initial value");
             Assert.AreEqual(20, receivedValues[1], "Second invocation should have written value");
@@ -194,18 +194,18 @@ namespace SDKTools.Tests
         [Test]
         public void EventBusBuffered_MultipleSubscribers_AllReceiveInvokeOnRead()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<string>("initial", invokeOnRead: true);
             var values1 = new List<string>();
             var values2 = new List<string>();
             var values3 = new List<string>();
 
-            // Act
+            // 実行
             eventBus.Read(x => values1.Add(x));
             eventBus.Read(x => values2.Add(x));
             eventBus.Read(x => values3.Add(x));
 
-            // Assert
+            // 検証
             Assert.AreEqual(1, values1.Count);
             Assert.AreEqual(1, values2.Count);
             Assert.AreEqual(1, values3.Count);
@@ -217,19 +217,19 @@ namespace SDKTools.Tests
         [Test]
         public void EventBusBuffered_Dispose_UnsubscribesAction()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(0);
             int receivedValue = 0;
             var disposable = eventBus.Read(x => receivedValue = x);
 
-            // Act
+            // 実行
             eventBus.Write(10);
             Assert.AreEqual(10, receivedValue);
 
             disposable.Dispose();
             eventBus.Write(20);
 
-            // Assert
+            // 検証
             Assert.AreEqual(10, receivedValue, "Value should not change after dispose");
             Assert.AreEqual(20, eventBus.Value, "EventBus value should still update");
         }
@@ -237,33 +237,33 @@ namespace SDKTools.Tests
         [Test]
         public void EventBusBuffered_ImplicitConversion_ReturnsValue()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(42);
 
-            // Act
+            // 実行
             int value = eventBus;
 
-            // Assert
+            // 検証
             Assert.AreEqual(42, value);
         }
 
         [Test]
         public void EventBusBuffered_ReadNullAction_ThrowsArgumentNullException()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<int>(0);
 
-            // Act & Assert
+            // 実行 & Assert
             Assert.Throws<ArgumentNullException>(() => eventBus.Read(null));
         }
 
         [Test]
         public void EventBusBuffered_ValueRetention_MultipleWrites()
         {
-            // Arrange
+            // 準備
             var eventBus = new EventBusBuffered<string>("initial");
 
-            // Act & Assert
+            // 実行 & Assert
             Assert.AreEqual("initial", eventBus.Value);
 
             eventBus.Write("first");
@@ -279,23 +279,23 @@ namespace SDKTools.Tests
         [Test]
         public void EventBusBuffered_ComplexType_WorksCorrectly()
         {
-            // Arrange
+            // 準備
             var initialData = new TestData { Id = 1, Name = "Initial" };
             var eventBus = new EventBusBuffered<TestData>(initialData, invokeOnRead: true);
             TestData receivedData = null;
 
-            // Act
+            // 実行
             eventBus.Read(x => receivedData = x);
 
-            // Assert
+            // 検証
             Assert.AreEqual(1, receivedData.Id);
             Assert.AreEqual("Initial", receivedData.Name);
 
-            // Act
+            // 実行
             var newData = new TestData { Id = 2, Name = "Updated" };
             eventBus.Write(newData);
 
-            // Assert
+            // 検証
             Assert.AreEqual(2, receivedData.Id);
             Assert.AreEqual("Updated", receivedData.Name);
             Assert.AreEqual(2, eventBus.Value.Id);

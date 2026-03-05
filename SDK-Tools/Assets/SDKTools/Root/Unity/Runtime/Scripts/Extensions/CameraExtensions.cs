@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SDKTools.Extensions
 {
-    public static class CameraExtention
+    public static class CameraExtensions
     {
         public static void SetRect(this Camera camera, RectTransform rectScreen, RectTransform rectTarget)
         {

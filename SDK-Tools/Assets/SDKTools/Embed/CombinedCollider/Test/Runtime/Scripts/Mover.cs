@@ -1,29 +1,30 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class Mover : MonoBehaviour
+namespace SDKTools.CombinedCollider
 {
-    [SerializeField]
-    private float amplitude = 1.0f; // U•iY²‚Ì•Ï“®”ÍˆÍj
-
-    [SerializeField]
-    private float frequency = 1.0f; // ü”g”i1•bŠÔ‚Ì”g‚Ì”j
-
-    private float initialY; // ‰Šú‚ÌYÀ•W
-
-    // Start is called before the first frame update
-    void Start()
+    public class Mover : MonoBehaviour
     {
-        // ‰ŠúYÀ•W‚ğ•Û‘¶
-        initialY = transform.position.y;
-    }
+        [SerializeField]
+        private float m_Amplitude = 1.0f; // æŒ¯å¹…ï¼ˆYè»¸ã®å¤‰å‹•å¹…ï¼‰
 
-    // Update is called once per frame
-    void Update()
-    {
-        // ŠÔ‚ÉŠî‚Ã‚¢‚ÄYÀ•W‚ğSin”g‚Å•Ï‰»‚³‚¹‚é
-        float newY = initialY + Mathf.Sin(Time.time * frequency * Mathf.PI * 2) * amplitude;
-        transform.position = new Vector3(transform.position.x, newY, transform.position.z);
+        [SerializeField]
+        private float m_Frequency = 1.0f; // å‘¨æ³¢æ•°ï¼ˆ1ç§’é–“ã®æ³¢ã®æ•°ï¼‰
+
+        private float m_InitialY; // åˆæœŸYåº§æ¨™
+
+        // æœ€åˆã®ãƒ•ãƒ¬ãƒ¼ãƒ ã®å‰ã«å‘¼ã°ã‚Œã‚‹
+        private void Start()
+        {
+            // åˆæœŸYåº§æ¨™ã‚’ä¿å­˜
+            m_InitialY = transform.position.y;
+        }
+
+        // ãƒ•ãƒ¬ãƒ¼ãƒ ã”ã¨ã«å‘¼ã°ã‚Œã‚‹
+        private void Update()
+        {
+            // æ™‚é–“ã«åŸºã¥ã„ã¦Yåº§æ¨™ã‚’Sinæ³¢ã§å¤‰åŒ–ã•ã›ã‚‹
+            float newY = m_InitialY + Mathf.Sin(Time.time * m_Frequency * Mathf.PI * 2) * m_Amplitude;
+            transform.position = new Vector3(transform.position.x, newY, transform.position.z);
+        }
     }
 }

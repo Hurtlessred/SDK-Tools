@@ -9,7 +9,7 @@ using SDKTools.Editor;
 namespace SDKTools.DLLImporter.Editor
 {
     /// <summary>
-    /// Tools for DLL importing
+    /// DLL インポート用ツール
     /// </summary>
     public class DLLImporter : EditorWindow
     {

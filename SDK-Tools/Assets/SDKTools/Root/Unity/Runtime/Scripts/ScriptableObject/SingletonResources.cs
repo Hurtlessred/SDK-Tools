@@ -68,7 +68,7 @@ namespace SDKTools
 
         #region Instance
 
-        [Header("SingletonResource")]
+        [Header(nameof(SingletonResource<T>))]
         [SerializeField]
         private bool m_ResourceEnabled = true;
 

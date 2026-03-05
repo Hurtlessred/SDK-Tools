@@ -21,11 +21,11 @@ namespace SDKTools.Develop
             m_UniConsole.Remove((name, console));
         }
 
-        private bool disposedValue = false; // 重複する呼び出しを検出するには
+        private bool m_DisposedValue = false; // 重複する呼び出しを検出するには
 
         protected virtual void Dispose(bool disposing)
         {
-            if (!disposedValue)
+            if (!m_DisposedValue)
             {
                 if (disposing)
                 {
@@ -49,7 +49,7 @@ namespace SDKTools.Develop
                 // アンマネージド リソース (アンマネージド オブジェクト) を解放し、下のファイナライザーをオーバーライドします。
                 // 大きなフィールドを null に設定します。
 
-                disposedValue = true;
+                m_DisposedValue = true;
             }
         }
 

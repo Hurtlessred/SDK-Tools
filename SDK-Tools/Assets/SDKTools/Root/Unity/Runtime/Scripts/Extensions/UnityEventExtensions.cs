@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SDKTools
 {
-    public static class UnityEventExtention
+    public static class UnityEventExtensions
     {
         public static IDisposable Read(this Slider.SliderEvent e, UnityAction<float> action)
         {

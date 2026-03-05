@@ -24,17 +24,17 @@ namespace SDKTools.Draw
 
                 LineMaterial = new Material(shader);
 
-                // Unity has a built-in shader that is useful for drawing simple colored things.
+                // Unityの単純な着色描画に便利な組み込みシェーダーを使用する
                 LineMaterial.hideFlags = HideFlags.HideAndDontSave;
 
-                // Turn on alpha blending
+                // アルファブレンディングを有効にする
                 LineMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
                 LineMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
 
-                // Turn backface culling off
+                // 裏面カリングを無効にする
                 LineMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
 
-                // Turn off depth writes
+                // デプス書き込みを無効にする
                 LineMaterial.SetInt("_ZWrite", 0);
             }
 
@@ -47,7 +47,7 @@ namespace SDKTools.Draw
             Application.quitting -= OnApplicationQuit;
         }
 
-        internal static void RenderLine(Transform transform)
+        public static void RenderLine(Transform transform)
         {
             if (LineMaterial == null) { return; }
 
@@ -55,10 +55,10 @@ namespace SDKTools.Draw
 
             GL.PushMatrix();
 
-            // Set transformation matrix for drawing to match our transform
+            // 描画用の変換行列をトランスフォームに合わせてセットする
             // GL.MultMatrix(transform.localToWorldMatrix);
 
-            // Draw lines
+            // ラインを描画する
             GL.Begin(GL.LINES);
 
             foreach (var line in s_Lines)
@@ -72,7 +72,7 @@ namespace SDKTools.Draw
             GL.PopMatrix();
         }
 
-        internal static void RenderOneStroke(Transform transform)
+        public static void RenderOneStroke(Transform transform)
         {
             if (LineMaterial == null) { return; }
 
@@ -80,10 +80,10 @@ namespace SDKTools.Draw
 
             GL.PushMatrix();
 
-            // Set transformation matrix for drawing to match our transform
+            // 描画用の変換行列をトランスフォームに合わせてセットする
             // GL.MultMatrix(transform.localToWorldMatrix);
 
-            // Draw lines
+            // ラインを描画する
             GL.Begin(GL.LINES);
 
             foreach (var strokeData in s_Strokes)
@@ -124,7 +124,7 @@ namespace SDKTools.Draw
             GL.PopMatrix();
         }
 
-        internal static void Clear()
+        public static void Clear()
         {
             foreach (var data in s_Strokes)
             {
@@ -191,11 +191,11 @@ namespace SDKTools.Draw
         }
 
         /// <summary>
-        /// Draw a sphere to display
+        /// 球体を描画する
         /// </summary>
-        /// <param name="position">Center position of the sphere</param>
-        /// <param name="size">The sphere diameter</param>
-        /// <param name="color">The sphere color</param>
+        /// <param name="position">球体の中心位置</param>
+        /// <param name="size">球体の直径</param>
+        /// <param name="color">球体の色</param>
         public static void DrawSphere(Vector3 position, float size, Color color)
         {
             Matrix4x4 matrix = Matrix4x4.TRS(position, Quaternion.identity, size * Vector3.one);
@@ -207,11 +207,11 @@ namespace SDKTools.Draw
         }
 
         /// <summary>
-        /// Draw a sphere to display
+        /// 球体を描画する
         /// </summary>
-        /// <param name="position">Center position of the sphere</param>
-        /// <param name="size">The sphere diameter</param>
-        /// <param name="material">The sphere material</param>
+        /// <param name="position">球体の中心位置</param>
+        /// <param name="size">球体の直径</param>
+        /// <param name="material">球体のマテリアル</param>
         public static void DrawSphere(Vector3 position, float size, Material material)
         {
             Matrix4x4 matrix = Matrix4x4.TRS(position, Quaternion.identity, size * Vector3.one);
@@ -220,12 +220,12 @@ namespace SDKTools.Draw
         }
 
         /// <summary>
-        /// Draw a cube to display
+        /// キューブを描画する
         /// </summary>
-        /// <param name="position">Center position of the cube</param>
-        /// <param name="rotation">Rotation of the cube</param>
-        /// <param name="size">The cube size</param>
-        /// <param name="color">the cube color</param>
+        /// <param name="position">キューブの中心位置</param>
+        /// <param name="rotation">キューブの回転</param>
+        /// <param name="size">キューブのサイズ</param>
+        /// <param name="color">キューブの色</param>
         public static void DrawCube(Vector3 position, Quaternion rotation, float size, Color color)
         {
             Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, size * Vector3.one);
@@ -237,11 +237,11 @@ namespace SDKTools.Draw
         }
 
         /// <summary>
-        /// Draw a cube to display
+        /// キューブを描画する
         /// </summary>
-        /// <param name="position">Center position of the sphere</param>
-        /// <param name="size">The sphere diameter</param>
-        /// <param name="material">The sphere material</param>
+        /// <param name="position">キューブの中心位置</param>
+        /// <param name="size">キューブの直径</param>
+        /// <param name="material">キューブのマテリアル</param>
         public static void DrawCube(Vector3 position, Quaternion rotation, float size, Material material)
         {
             Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, size * Vector3.one);

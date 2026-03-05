@@ -7,32 +7,32 @@ using UnityEngine;
 namespace SDKTools.ModuleFolderManager.Editor
 {
     /// <summary>
-    /// Chenge settings of module folders
+    /// モジュールフォルダの設定を変更する
     /// </summary>
     public class ModuleFolderManager : EditorWindow
     {
         /// <summary>
-        /// Information of target folder
+        /// 対象フォルダの情報
         /// </summary>
         public class TargetFolder
         {
             /// <summary>
-            /// Folder path for the meta file
+            /// メタファイル用フォルダパス
             /// </summary>
             public string MetaFolderPath { get; internal set; }
 
             /// <summary>
-            /// Path
+            /// パス
             /// </summary>
             public string Path { get; internal set; }
 
             /// <summary>
-            /// Folder name
+            /// フォルダ名
             /// </summary>
             public string Name { get; internal set; }
 
             /// <summary>
-            /// Folder path
+            /// フォルダパス
             /// </summary>
             public string FolderPath { get; internal set; }
 
@@ -42,12 +42,12 @@ namespace SDKTools.ModuleFolderManager.Editor
             public DirectoryInfo Info { get; internal set; }
 
             /// <summary>
-            /// Flag of enable
+            /// 有効フラグ
             /// </summary>
             public bool Enable { get; internal set; }
 
             /// <summary>
-            /// Flag of hidden
+            /// 非表示フラグ
             /// </summary>
             public bool Hidden
             {
@@ -67,7 +67,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Name of meta file
+            /// メタファイル名
             /// </summary>
             public string MetaName
             {
@@ -75,7 +75,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Path for the Keeping meta file
+            /// 保管用メタファイルのパス
             /// </summary>
             public string KeepMetaPath
             {
@@ -83,7 +83,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Path for the Using meta file
+            /// 使用中メタファイルのパス
             /// </summary>
             public string UseMetaPath
             {
@@ -91,7 +91,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Constructor
+            /// コンストラクタ
             /// </summary>
             /// <param name="metaFolderPath"></param>
             public TargetFolder(string metaFolderPath)
@@ -100,7 +100,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Try move meta file keeping to using
+            /// メタファイルを保管フォルダから使用フォルダへ移動する
             /// </summary>
             /// <param name="overwrite"></param>
             /// <returns></returns>
@@ -125,7 +125,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Try move meta file using to keeping
+            /// メタファイルを使用フォルダから保管フォルダへ移動する
             /// </summary>
             /// <param name="overwrite"></param>
             /// <returns></returns>
@@ -150,7 +150,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             }
 
             /// <summary>
-            /// Delete meta file in using folder
+            /// 使用フォルダ内のメタファイルを削除する
             /// </summary>
             public void DeleteUseMeta()
             {
@@ -245,7 +245,7 @@ namespace SDKTools.ModuleFolderManager.Editor
             // UpdateSymbols();
 #endif
 
-			if (m_AutoRefresh)
+            if (m_AutoRefresh)
             {
                 AssetDatabase.Refresh();
             }
@@ -263,7 +263,7 @@ namespace SDKTools.ModuleFolderManager.Editor
         }
 #endif
 
-		private void ReplaceGitignore()
+        private void ReplaceGitignore()
         {
             if (m_TargetFolders == null) { return; }
 

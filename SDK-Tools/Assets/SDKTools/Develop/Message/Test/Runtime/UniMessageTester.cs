@@ -3,12 +3,12 @@ using SDKTools.Message;
 
 namespace SDKTools.Test
 {
-	public class UniMessageTester : MonoBehaviour
-	{
-		#region Inspector
+    public class UniMessageTester : MonoBehaviour
+    {
+        #region Inspector
 
-		[Header(nameof(UniMessageTester))]
-		[SerializeField]
+        [Header(nameof(UniMessageTester))]
+        [SerializeField]
         private string m_Message = default;
 
         [SerializeField]

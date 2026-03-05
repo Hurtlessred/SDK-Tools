@@ -1,6 +1,6 @@
 namespace SDKTools.Extensions
 {
-    public static class NumericsExtention
+    public static class NumericsExtensions
     {
         public static UnityEngine.Vector3 Convert(this System.Numerics.Vector3 v)
         {

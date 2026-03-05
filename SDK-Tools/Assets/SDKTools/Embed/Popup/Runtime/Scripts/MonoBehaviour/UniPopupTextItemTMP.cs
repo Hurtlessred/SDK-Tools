@@ -7,7 +7,7 @@ namespace SDKTools.Popup
     {
         #region Inspector
 
-        [Header("UniPopupTextItemTMP")]
+        [Header(nameof(UniPopupTextItemTMP))]
         [SerializeField]
         private TextMeshProUGUI m_Text = default;
 

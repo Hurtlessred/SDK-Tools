@@ -40,14 +40,15 @@ namespace SDKTools.CombinedCollider
 
         public IReadOnlyCollection<Collider> TrigerIntersected => m_TrigerIntersected;
 
-        // Unity
-        private void OnValidate()
+#if UNITY_EDITOR
+        protected virtual void OnValidate()
         {
             if (m_Collider == null)
             {
                 m_Collider = GetComponent<Collider>();
             }
         }
+#endif
 
         private void OnTriggerStay(Collider other)
         {

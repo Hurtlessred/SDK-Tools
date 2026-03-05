@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SDKTools
 {
     /// <summary>
-    /// Data struct for oriented segment
+    /// 有向線分のデータ構造体
     /// </summary>
     [Serializable]
     public struct OrientedSegment
@@ -14,7 +14,7 @@ namespace SDKTools
         #region Static
 
         /// <summary>
-        /// return zero OrientedSegment
+        /// ゼロの OrientedSegment を返す
         /// </summary>
         public static OrientedSegment zero
         {
@@ -22,7 +22,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Transforms segment from local space to world space.
+        /// 線分をローカル空間からワールド空間に変換する
         /// </summary>
         /// <param name="segment"></param>
         /// <param name="transform"></param>
@@ -33,7 +33,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Transforms segment from world space to local space.
+        /// 線分をワールド空間からローカル空間に変換する
         /// </summary>
         /// <param name="segment"></param>
         /// <param name="transform"></param>
@@ -44,7 +44,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Calucrate average segment from given segments
+        /// 与えられた線分群の平均線分を計算する
         /// </summary>
         /// <param name="segments"></param>
         /// <returns></returns>
@@ -70,7 +70,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Calculate the average segment from given segments considering the weight of a parameter
+        /// パラメータの重みを考慮して線分群の加重平均初期点を計算する
         /// </summary>
         /// <param name="segments"></param>
         /// <returns></returns>
@@ -104,7 +104,7 @@ namespace SDKTools
         private Vector3 m_InitialPoint;
 
         /// <summary>
-        /// The position of a segment start
+        /// 線分の始点位置
         /// </summary>
         public Vector3 InitialPoint { get => m_InitialPoint; }
 
@@ -112,14 +112,14 @@ namespace SDKTools
         private Vector3 m_TerminalPoint;
 
         /// <summary>
-        /// The position of a segment end
+        /// 線分の終点位置
         /// </summary>
         public Vector3 TerminalPoint { get => m_TerminalPoint; }
 
         #endregion Inspector
 
         /// <summary>
-        /// The vector of start to end
+        /// 始点から終点へのベクトル
         /// </summary>
         public Vector3 Vector
         {
@@ -127,7 +127,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// The normalized vector of start to end
+        /// 始点から終点への正規化ベクトル
         /// </summary>
         public Vector3 VectorNormalized
         {
@@ -135,12 +135,12 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// The length of a segment
+        /// 線分の長さ
         /// </summary>
         public float Length { get => Vector.magnitude; }
 
         /// <summary>
-        /// The segment has a length or not
+        /// 線分が長さを持つかどうか
         /// </summary>
         public bool HasLength
         {
@@ -148,7 +148,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Constructor
+        /// コンストラクタ
         /// </summary>
         /// <param name="initialPoint"></param>
         /// <param name="terminalPoint"></param>
@@ -159,7 +159,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Constructor
+        /// コンストラクタ
         /// </summary>
         /// <param name="segment"></param>
         public OrientedSegment(OrientedSegment segment)
@@ -169,7 +169,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Multiply value to the segment length
+        /// 線分の長さに値を乗算する
         /// </summary>
         /// <param name="f"></param>
         public OrientedSegment Multiply(float f)
@@ -209,7 +209,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Calculate the ray
+        /// レイを計算する
         /// </summary>
         /// <returns></returns>
         public Ray ToRay()
@@ -218,7 +218,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Calculate the segment projected on the plane
+        /// 平面に投影された線分を計算する
         /// </summary>
         /// <param name="planeNormal"></param>
         /// <returns></returns>
@@ -230,7 +230,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Calculate the closest point on segment
+        /// 線分上の最近接点を計算する
         /// </summary>
         /// <param name="point"></param>
         /// <param name="applyLimit"></param>
@@ -245,7 +245,7 @@ namespace SDKTools
         }
 
         /// <summary>
-        /// Calculate the point on the segment
+        /// 線分上の点を計算する
         /// </summary>
         /// <param name="ratio"></param>
         /// <returns></returns>

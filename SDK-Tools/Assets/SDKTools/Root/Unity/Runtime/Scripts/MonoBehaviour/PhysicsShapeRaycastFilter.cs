@@ -80,7 +80,7 @@ namespace SDKTools
 
                 if (a.y > b.y)
                 {
-                    // swap
+                    // 入れ替え
                     var t = a;
                     a = b;
                     b = t;

@@ -10,23 +10,23 @@ namespace SDKTools.Tests
     [TestFixture]
     public class PopupTooltipTests
     {
-        private GameObject testGameObject;
-        private Canvas testCanvas;
+        private GameObject m_TestGameObject;
+        private Canvas m_TestCanvas;
 
         [SetUp]
         public void SetUp()
         {
-            testGameObject = new GameObject("TestPopup");
-            testCanvas = testGameObject.AddComponent<Canvas>();
-            testCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            m_TestGameObject = new GameObject("TestPopup");
+            m_TestCanvas = m_TestGameObject.AddComponent<Canvas>();
+            m_TestCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
         }
 
         [TearDown]
         public void TearDown()
         {
-            if (testGameObject != null)
+            if (m_TestGameObject != null)
             {
-                UnityEngine.Object.DestroyImmediate(testGameObject);
+                UnityEngine.Object.DestroyImmediate(m_TestGameObject);
             }
         }
 
@@ -35,84 +35,84 @@ namespace SDKTools.Tests
         [Test]
         public void UniPopupItem_Open_OpensPopup()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
 
-            // Act
+            // 実行
             popupItem.Open(handler);
 
-            // Assert
+            // 検証
             Assert.IsTrue(popupItem.IsOpened, "Popup should be opened");
         }
 
         [Test]
         public void UniPopupItem_Close_ClosesPopup()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
             popupItem.Open(handler);
             Assert.IsTrue(popupItem.IsOpened);
 
-            // Act
+            // 実行
             popupItem.Close(handler);
 
-            // Assert
+            // 検証
             Assert.IsFalse(popupItem.IsOpened, "Popup should be closed");
         }
 
         [Test]
         public void UniPopupItem_CloseWithoutHandler_ClosesPopup()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
             popupItem.Open(handler);
             Assert.IsTrue(popupItem.IsOpened);
 
-            // Act
+            // 実行
             popupItem.Close();
 
-            // Assert
+            // 検証
             Assert.IsFalse(popupItem.IsOpened, "Popup should be closed");
         }
 
         [Test]
         public void UniPopupItem_CloseWithDifferentHandler_DoesNotClose()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler1 = new TestPopupHandler();
             var handler2 = new TestPopupHandler();
             popupItem.Open(handler1);
             Assert.IsTrue(popupItem.IsOpened);
 
-            // Act
+            // 実行
             popupItem.Close(handler2);
 
-            // Assert
+            // 検証
             Assert.IsTrue(popupItem.IsOpened, "Popup should remain open with different handler");
         }
 
         [Test]
         public void UniPopupItem_OpenWithDifferentHandler_NotifiesPreviousHandler()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler1 = new TestPopupHandler();
             var handler2 = new TestPopupHandler();
             popupItem.Open(handler1);
 
-            // Act
+            // 実行
             popupItem.Open(handler2);
 
-            // Assert
+            // 検証
             Assert.IsTrue(handler1.HandleLostCalled, "Previous handler should be notified");
             Assert.AreEqual(popupItem, handler1.LostItem, "Should receive correct item");
         }
@@ -120,79 +120,79 @@ namespace SDKTools.Tests
         [Test]
         public void UniPopupItem_OpenWithPosition_OpensPopup()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
             var position = new Vector2(100, 200);
 
-            // Act
+            // 実行
             popupItem.Open(handler, position);
 
-            // Assert
+            // 検証
             Assert.IsTrue(popupItem.IsOpened, "Popup should be opened");
-            // Note: Position testing is complex due to RectTransform calculations
-            // The important part is that Open(handler, position) doesn't throw and opens the popup
+            // 注意: RectTransform 計算の都合上ポジションのテストは複雑なため、
+            // Open(handler, position) が例外なく実行しポップアップを開くことのみ確認する
         }
 
         [Test]
         public void UniPopupItem_Switch_TogglesState()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
 
-            // Act - Open
+            // 実行 - 開く
             popupItem.Switch(handler);
 
-            // Assert
+            // 検証
             Assert.IsTrue(popupItem.IsOpened, "Should open when closed");
 
-            // Act - Close
+            // 実行 - 閉じる
             popupItem.Switch(handler);
 
-            // Assert
+            // 検証
             Assert.IsFalse(popupItem.IsOpened, "Should close when opened");
         }
 
         [Test]
         public void UniPopupItem_SwitchWithPosition_TogglesStateWithPosition()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
             var position = new Vector2(50, 75);
 
-            // Act - First switch should open
+            // 実行 - 最初のスイッチで開く
             popupItem.Switch(handler, position);
 
-            // Assert
+            // 検証
             Assert.IsTrue(popupItem.IsOpened, "Should open when closed");
-            // Note: Position verification is complex in test environment,
-            // just verify the popup opened with position parameter
+            // 注意: テスト環境ではポジション検証が複雑なため、
+            // position パラメータでポップアップが開いたことのみ確認する
 
-            // Act - Second switch should close
+            // 実行 - 2回目のスイッチで閉じる
             popupItem.Switch(handler, position);
 
-            // Assert
+            // 検証
             Assert.IsFalse(popupItem.IsOpened, "Should close when opened");
         }
 
         [Test]
         public void UniPopupItem_CloseWithoutParameter_NotifiesHandler()
         {
-            // Arrange
-            var popupItem = testGameObject.AddComponent<TestPopupItem>();
-            popupItem.Initialize(testCanvas);
+            // 準備
+            var popupItem = m_TestGameObject.AddComponent<TestPopupItem>();
+            popupItem.Initialize(m_TestCanvas);
             var handler = new TestPopupHandler();
             popupItem.Open(handler);
 
-            // Act
+            // 実行
             popupItem.Close();
 
-            // Assert
+            // 検証
             Assert.IsTrue(handler.HandleLostCalled, "Handler should be notified");
             Assert.IsFalse(popupItem.IsOpened, "Popup should be closed");
         }
@@ -204,72 +204,72 @@ namespace SDKTools.Tests
         [Test]
         public void UniPopupTextItem_SetText_UpdatesText()
         {
-            // Arrange
-            var textPopup = testGameObject.AddComponent<TestPopupTextItem>();
-            textPopup.Initialize(testCanvas);
+            // 準備
+            var textPopup = m_TestGameObject.AddComponent<TestPopupTextItem>();
+            textPopup.Initialize(m_TestCanvas);
 
-            // Act
+            // 実行
             textPopup.Text = "Test Text";
 
-            // Assert
+            // 検証
             Assert.AreEqual("Test Text", textPopup.Text, "Text should be updated");
         }
 
         [Test]
         public void UniPopupTextItem_EmptyText_HandlesCorrectly()
         {
-            // Arrange
-            var textPopup = testGameObject.AddComponent<TestPopupTextItem>();
-            textPopup.Initialize(testCanvas);
+            // 準備
+            var textPopup = m_TestGameObject.AddComponent<TestPopupTextItem>();
+            textPopup.Initialize(m_TestCanvas);
 
-            // Act
+            // 実行
             textPopup.Text = "";
 
-            // Assert
+            // 検証
             Assert.AreEqual("", textPopup.Text, "Should handle empty text");
         }
 
         [Test]
         public void UniPopupTextItem_NullText_HandlesCorrectly()
         {
-            // Arrange
-            var textPopup = testGameObject.AddComponent<TestPopupTextItem>();
-            textPopup.Initialize(testCanvas);
+            // 準備
+            var textPopup = m_TestGameObject.AddComponent<TestPopupTextItem>();
+            textPopup.Initialize(m_TestCanvas);
 
-            // Act
+            // 実行
             textPopup.Text = null;
 
-            // Assert
+            // 検証
             Assert.IsNull(textPopup.Text, "Should handle null text");
         }
 
         [Test]
         public void UniPopupTextItem_LongText_HandlesCorrectly()
         {
-            // Arrange
-            var textPopup = testGameObject.AddComponent<TestPopupTextItem>();
-            textPopup.Initialize(testCanvas);
+            // 準備
+            var textPopup = m_TestGameObject.AddComponent<TestPopupTextItem>();
+            textPopup.Initialize(m_TestCanvas);
             string longText = new string('A', 1000);
 
-            // Act
+            // 実行
             textPopup.Text = longText;
 
-            // Assert
+            // 検証
             Assert.AreEqual(longText, textPopup.Text, "Should handle long text");
         }
 
         [Test]
         public void UniPopupTextItem_MultilineText_HandlesCorrectly()
         {
-            // Arrange
-            var textPopup = testGameObject.AddComponent<TestPopupTextItem>();
-            textPopup.Initialize(testCanvas);
+            // 準備
+            var textPopup = m_TestGameObject.AddComponent<TestPopupTextItem>();
+            textPopup.Initialize(m_TestCanvas);
             string multilineText = "Line 1\nLine 2\nLine 3";
 
-            // Act
+            // 実行
             textPopup.Text = multilineText;
 
-            // Assert
+            // 検証
             Assert.AreEqual(multilineText, textPopup.Text, "Should handle multiline text");
         }
 
@@ -296,7 +296,7 @@ namespace SDKTools.Tests
             public void Initialize(Canvas canvas)
             {
                 m_Canvas = canvas;
-                // Use reflection to set the private field
+                // リフレクションでプライベートフィールドを設定
                 SetPopupTarget(canvas);
                 // Initialize as closed (simulating base.Awake behavior)
                 canvas.enabled = false;
@@ -318,7 +318,7 @@ namespace SDKTools.Tests
             public void Initialize(Canvas canvas)
             {
                 m_Canvas = canvas;
-                // Use reflection to set the private field
+                // リフレクションでプライベートフィールドを設定
                 SetPopupTarget(canvas);
             }
 
@@ -338,7 +338,7 @@ namespace SDKTools.Tests
 
         private class TestMonoBehaviour : MonoBehaviour
         {
-            // Empty MonoBehaviour for testing
+            // テスト用の空の MonoBehaviour
         }
 
         #endregion

@@ -3,6 +3,7 @@
 # Edit at https://www.gitignore.io/?templates=unity
 
 !.gitkeep
+.claude/
 
 ### Unity ###
 # This .gitignore file should be placed at the root of your Unity project directory

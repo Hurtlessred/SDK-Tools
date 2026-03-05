@@ -5,55 +5,55 @@ using UnityEngine;
 
 namespace SDKTools.Sample
 {
-	public class UniConsoleLogGraphSample : MonoBehaviour, UniConsole.IObserver
-	{
-		#region UniConsole.IObserver
+    public class UniConsoleLogGraphSample : MonoBehaviour, UniConsole.IObserver
+    {
+        #region UniConsole.IObserver
 
-		void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
-		{
-			m_Handler.Reset();
+        void StaticHolder<IUniConsole>.IObserver.InstanceRegistered(IUniConsole console)
+        {
+            m_Handler.Reset();
 
-			console
-				.GetInput(m_UnitInput, Unit.Default)
-				.Read(_ => Debug.LogWarning("Interacted", this))
-				.AddTo(m_Handler.Disposer);
+            console
+                .GetInput(m_UnitInput, Unit.Default)
+                .Read(_ => Debug.LogWarning("Interacted", this))
+                .AddTo(m_Handler.Disposer);
 
-			var graph = new UniConsoleCustoms.UIGraph(Color.yellow);
-			graph.KeepPreValue = false;
+            var graph = new UniConsoleCustoms.UIGraph(Color.yellow);
+            graph.KeepPreValue = false;
 
-			m_LogCallBackOutput = console.GetOutput(m_LogCallBack, false, graph);
+            m_LogCallBackOutput = console.GetOutput(m_LogCallBack, false, graph);
 
-			var disposer = console.GetInput(m_DisposeTest, Unit.Default);
+            var disposer = console.GetInput(m_DisposeTest, Unit.Default);
 
-			disposer
-				.Read(_ => DisposeItem(disposer))
-				.AddTo(m_Handler.Disposer);
+            disposer
+                .Read(_ => DisposeItem(disposer))
+                .AddTo(m_Handler.Disposer);
 
-			m_LogOutput = console.GetOutput(m_LogHandled, m_LogHandled);
+            m_LogOutput = console.GetOutput(m_LogHandled, m_LogHandled);
 
-			Application.logMessageReceived += HandleLog;
-		}
+            Application.logMessageReceived += HandleLog;
+        }
 
-		void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole console)
-		{
-			m_Handler.DisposeAll();
+        void StaticHolder<IUniConsole>.IObserver.InstanceUnregistered(IUniConsole console)
+        {
+            m_Handler.DisposeAll();
 
-			Application.logMessageReceived -= HandleLog;
+            Application.logMessageReceived -= HandleLog;
 
-			if (m_LogCallBackOutput.Item != null)
-			{
-				m_LogCallBackOutput.Item.Dispose();
-			}
+            if (m_LogCallBackOutput.Item != null)
+            {
+                m_LogCallBackOutput.Item.Dispose();
+            }
 
-			if (m_LogOutput.Item != null)
-			{
-				m_LogOutput.Item.Dispose();
-			}
-		}
+            if (m_LogOutput.Item != null)
+            {
+                m_LogOutput.Item.Dispose();
+            }
+        }
 
-		#endregion
+        #endregion
 
-		private const string m_LogCallBack = "LogCallBack";
+        private const string m_LogCallBack = "LogCallBack";
         private const string m_UnitInput = "UnitInput";
         private const string m_DisposeTest = "DisposeTest";
         private const string m_LogHandled = "LogHandled";
@@ -63,15 +63,15 @@ namespace SDKTools.Sample
 
         private readonly DisposableHandler m_Handler = new DisposableHandler();
 
-		private void OnEnable()
-		{
-			UniConsole.Observe(this);
-		}
+        private void OnEnable()
+        {
+            UniConsole.Observe(this);
+        }
 
-		private void OnDisable()
-		{
-			UniConsole.Unobserve(this);
-		}
+        private void OnDisable()
+        {
+            UniConsole.Unobserve(this);
+        }
 
         private void OnDestroy()
         {
@@ -90,14 +90,14 @@ namespace SDKTools.Sample
             }
         }
 
-		private void DisposeItem(ConsoleInput<Unit> console)
-		{
-			if (m_LogCallBackOutput.Item != null && console.Item != null)
-			{
-				m_LogCallBackOutput.Item.Dispose();
-				console.Item.Dispose();
-			}
-		}
+        private void DisposeItem(ConsoleInput<Unit> console)
+        {
+            if (m_LogCallBackOutput.Item != null && console.Item != null)
+            {
+                m_LogCallBackOutput.Item.Dispose();
+                console.Item.Dispose();
+            }
+        }
 
         private int m_Count = 0;
 
@@ -110,5 +110,5 @@ namespace SDKTools.Sample
 
             m_LogOutput.Write($"{m_Count++} : {logString}");
         }
-	}
+    }
 }
