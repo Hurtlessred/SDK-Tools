@@ -6,6 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Yggdrasill/Samples/Scenes/SampleScene.unity
-    guid: 3f3d3b0430b63004889e38bc5b7b17e1
+    path: Assets/SDKTools/Develop/Console/Test/Runtime/UniConsoleSample_InputSystem.unity
+    guid: e659a3f45c4cab54c87bd5bed3f3a2df
   m_configObjects: {}
