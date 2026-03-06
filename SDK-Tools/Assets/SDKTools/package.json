@@ -1,15 +1,14 @@
 {
-  "name": "com.yggdrasill.all",
-  "version": "0.1.0",
-  "displayName": "Yggdrasill",
+  "name": "com.sdktools.all",
+  "version": "1.0.0",
+  "displayName": "SDK-Tools",
   "description": "This is an example package",
   "unity": "2021.3",
-  "unityRelease": "22f1",
+  "unityRelease": "45f2",
   "documentationUrl": "https://example.com/",
   "changelogUrl": "https://example.com/changelog.html",
   "licensesUrl": "https://example.com/licensing.html",
   "dependencies": {
-    "com.cysharp.unitask": "2.3.3"
   },
   "keywords": [
   ],
